@@ -1,0 +1,28 @@
+# Lokalna infrastruktura za razvoj (ocena 6+7).
+# Backend i frontend pokrećemo ručno — ovde su samo baza i email.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sitapp
+      POSTGRES_USER: sitapp
+      POSTGRES_PASSWORD: sitapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sitapp -d sitapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"   # SMTP — backend šalje ovde
+      - "8025:8025"   # Web UI — pregled mejlova u browseru
+
+volumes:
+  postgres_data:

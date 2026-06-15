@@ -1,0 +1,606 @@
+<mxfile host="app.diagrams.net" agent="SitApp-UML" pages="8">
+  <diagram id="komponentni" name="1. Komponentni dijagram">
+    <mxGraphModel dx="1414" dy="745" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1" value="SitApp — Komponentni dijagram (puna verzija)" vertex="1">
+          <mxGeometry height="30" width="560" x="300" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" value="Angular Frontend&#xa;(TypeScript 17+)" vertex="1">
+          <mxGeometry height="70" width="200" x="440" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" value="Spring Boot API&#xa;Security · JPA · REST" vertex="1">
+          <mxGeometry height="70" width="200" x="440" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="ws" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366" value="WebSocket broker&#xa;STOMP / SockJS" vertex="1">
+          <mxGeometry height="70" width="160" x="840" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="audio" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" value="Audio mikroservis&#xa;(FastAPI / Python)" vertex="1">
+          <mxGeometry height="70" width="180" x="700" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1" value="PostgreSQL" vertex="1">
+          <mxGeometry height="80" width="120" x="280" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="fs" parent="1" style="shape=folder;fontStyle=1;tabWidth=110;tabHeight=30;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;" value="File System&#xa;(profilne / grupne slike)" vertex="1">
+          <mxGeometry height="80" width="200" x="440" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="af" parent="1" style="shape=folder;fontStyle=1;tabWidth=110;tabHeight=30;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;" value="Audio Storage&#xa;(WebM / MP3)" vertex="1">
+          <mxGeometry height="70" width="180" x="700" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="mail" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="SMTP / MailHog" vertex="1">
+          <mxGeometry height="60" width="140" x="120" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="fe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1l" connectable="0" parent="e1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="REST /api&#xa;JSON + JWT" vertex="1">
+          <mxGeometry relative="1" x="-0.1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="fe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" target="ws">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2l" connectable="0" parent="e2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="SockJS /ws" vertex="1">
+          <mxGeometry relative="1" x="-0.1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="ws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="fe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;" target="audio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4l" connectable="0" parent="e4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="HTTP Range&#xa;stream audio" vertex="1">
+          <mxGeometry relative="1" x="-0.1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5l" connectable="0" parent="e5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="JDBC / Hibernate" vertex="1">
+          <mxGeometry relative="1" x="-0.1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="fs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="audio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7l" connectable="0" parent="e7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="REST upload/delete" vertex="1">
+          <mxGeometry relative="1" x="-0.1" as="geometry">
+            <mxPoint x="-44" y="25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="audio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="af">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="mail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9l" connectable="0" parent="e9" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="SMTP" vertex="1">
+          <mxGeometry relative="1" x="-0.1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="deployment" name="2. Deployment">
+    <mxGraphModel dx="1414" dy="745" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="browser" parent="1" style="shape=mxgraph.aws4.client;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" value="Web Browser" vertex="1">
+          <mxGeometry height="60" width="80" x="80" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="docker" parent="1" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" value="Docker Compose" vertex="1">
+          <mxGeometry height="360" width="720" x="240" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="fe2" parent="docker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Angular&#xa;:4200" vertex="1">
+          <mxGeometry height="60" width="120" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="be2" parent="docker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Spring Boot&#xa;:8080" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="au2" parent="docker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Audio Service&#xa;:8000" vertex="1">
+          <mxGeometry height="60" width="120" x="530" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pg2" parent="docker" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#f8cecc;strokeColor=#b85450;" value="PostgreSQL&#xa;:5432" vertex="1">
+          <mxGeometry height="70" width="120" x="220" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="mh2" parent="docker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="MailHog&#xa;:1025 / :8025" vertex="1">
+          <mxGeometry height="50" width="120" x="400" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" target="fe2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="be2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="310" />
+              <mxPoint x="200" y="120" />
+              <mxPoint x="520" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d3" edge="1" parent="1" source="fe2" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="be2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" edge="1" parent="1" source="be2" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="pg2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" edge="1" parent="1" source="be2" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="mh2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d6" edge="1" parent="1" source="be2" style="edgeStyle=orthogonalEdgeStyle;html=1;" target="au2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="usecase" name="3. Use Case">
+    <mxGraphModel dx="1414" dy="745" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" parent="1" style="swimlane;startSize=30;fillColor=none;strokeColor=#000000;fontStyle=1;" value="SitApp" vertex="1">
+          <mxGeometry height="720" width="900" x="200" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="k1" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="K1 Registracija" vertex="1">
+          <mxGeometry height="50" width="130" x="40" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="k2" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="K2 Prijava / odjava" vertex="1">
+          <mxGeometry height="50" width="140" x="190" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="k3" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;" value="K3 Pretraga korisnika" vertex="1">
+          <mxGeometry height="50" width="150" x="360" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="k4" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" value="K4 Poruke · reply · reakcije" vertex="1">
+          <mxGeometry height="50" width="170" x="520" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="k5" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="K5 Statusi isporuke" vertex="1">
+          <mxGeometry height="50" width="140" x="40" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="k6" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;" value="K6 Lista razgovora · starred" vertex="1">
+          <mxGeometry height="50" width="180" x="200" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="k7" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" value="K7 Grupe" vertex="1">
+          <mxGeometry height="50" width="100" x="400" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="k8" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" value="K8 Profil · about" vertex="1">
+          <mxGeometry height="50" width="120" x="520" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="k9" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="K9 Promena lozinke" vertex="1">
+          <mxGeometry height="50" width="140" x="660" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="k10" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="K10 Glasovne poruke" vertex="1">
+          <mxGeometry height="50" width="150" x="40" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="g1" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" value="G1 Upravljanje članovima" vertex="1">
+          <mxGeometry height="50" width="170" x="220" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="g2" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" value="G2 Ažuriranje grupe" vertex="1">
+          <mxGeometry height="50" width="150" x="410" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="g3" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" value="G3 Pozivni linkovi" vertex="1">
+          <mxGeometry height="50" width="140" x="580" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="A1 Odobravanje registracije" vertex="1">
+          <mxGeometry height="50" width="180" x="220" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="A2 Blokiranje korisnika" vertex="1">
+          <mxGeometry height="50" width="160" x="420" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="sys" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="A3 Analitika · Chart.js" vertex="1">
+          <mxGeometry height="50" width="160" x="600" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="leg" parent="sys" style="text;html=1;strokeColor=none;fillColor=#ffffcc;align=left;verticalAlign=top;spacingLeft=8;" value="Legenda boja:&#xa;žuta=6 · crvena=7 · zelena=8 · ljubičasta=9 · plava=10" vertex="1">
+          <mxGeometry height="50" width="280" x="40" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="u1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Korisnik" vertex="1">
+          <mxGeometry height="60" width="30" x="60" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="u2" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Admin grupe" vertex="1">
+          <mxGeometry height="60" width="30" x="60" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="u3" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Admin sistema" vertex="1">
+          <mxGeometry height="60" width="30" x="60" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="uc1" edge="1" parent="1" source="u1" style="endArrow=none;html=1;dashed=1;" target="k3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc2" edge="1" parent="1" source="u1" style="endArrow=none;html=1;dashed=1;" target="k4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc3" edge="1" parent="1" source="u2" style="endArrow=none;html=1;dashed=1;" target="g1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc4" edge="1" parent="1" source="u3" style="endArrow=none;html=1;dashed=1;" target="a1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="er" name="4. ER dijagram">
+    <mxGraphModel dx="1414" dy="1945" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="user" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;" value="USER&#xa;─────&#xa;id PK&#xa;username UK&#xa;password&#xa;first_name, last_name&#xa;phone UK, email UK&#xa;profile_picture, about&#xa;role, registration_status&#xa;blocked, block_reason&#xa;last_active, created_at" vertex="1">
+          <mxGeometry height="200" width="200" x="80" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="conv" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;" value="CONVERSATION&#xa;─────&#xa;id PK&#xa;type (DIRECT|GROUP)&#xa;last_message_at&#xa;created_at" vertex="1">
+          <mxGeometry height="120" width="200" x="430" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="cp" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" value="CONVERSATION_PARTICIPANT&#xa;─────&#xa;id PK&#xa;conversation_id FK&#xa;user_id FK" vertex="1">
+          <mxGeometry height="100" width="220" x="240" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="msg" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;" value="MESSAGE&#xa;─────&#xa;id PK&#xa;conversation_id FK&#xa;sender_id FK&#xa;content, type&#xa;reply_to_id FK&#xa;forwarded_from_id FK&#xa;audio_file_id&#xa;audio_duration_seconds&#xa;created_at" vertex="1">
+          <mxGeometry height="180" width="220" x="680" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="mstat" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;spacingLeft=8;" value="MESSAGE_STATUS&#xa;─────&#xa;id PK&#xa;message_id FK&#xa;user_id FK&#xa;status (SENT|DELIVERED|READ)" vertex="1">
+          <mxGeometry height="110" width="220" x="680" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="mreact" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;" value="MESSAGE_REACTION&#xa;─────&#xa;id PK&#xa;message_id FK&#xa;user_id FK&#xa;emoji" vertex="1">
+          <mxGeometry height="100" width="200" x="960" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="star" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" value="STARRED_MESSAGE&#xa;─────&#xa;id PK&#xa;user_id FK&#xa;message_id FK&#xa;starred_at" vertex="1">
+          <mxGeometry height="100" width="200" x="690" y="-110" as="geometry" />
+        </mxCell>
+        <mxCell id="grp" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=8;" value="GROUP&#xa;─────&#xa;id PK&#xa;name, description&#xa;picture&#xa;conversation_id FK&#xa;created_by FK" vertex="1">
+          <mxGeometry height="130" width="200" x="400" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="gm" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=8;" value="GROUP_MEMBER&#xa;─────&#xa;id PK&#xa;group_id FK&#xa;user_id FK&#xa;role (MEMBER|ADMIN)" vertex="1">
+          <mxGeometry height="110" width="200" x="80" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="gil" parent="1" style="shape=mxgraph.er.entity;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=8;" value="GROUP_INVITE_LINK&#xa;─────&#xa;id PK&#xa;group_id FK&#xa;token UK&#xa;active, created_at" vertex="1">
+          <mxGeometry height="110" width="200" x="680" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" edge="1" parent="1" source="user" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="cp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" edge="1" parent="1" source="conv" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="cp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" edge="1" parent="1" source="conv" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="msg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" edge="1" parent="1" source="user" style="endArrow=ERmany;startArrow=ERzeroToOne;html=1;rounded=0;" target="msg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" edge="1" parent="1" source="msg" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="mstat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" edge="1" parent="1" source="msg" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="mreact">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" edge="1" parent="1" source="conv" style="endArrow=ERone;startArrow=ERone;html=1;rounded=0;" target="grp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r8" edge="1" parent="1" source="grp" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="gm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r9" edge="1" parent="1" source="user" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="gm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r10" edge="1" parent="1" source="grp" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;" target="gil">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="qfjTp1fp7wMlW4je52WR-3" edge="1" parent="1" source="msg" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="star">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="890" y="10" as="sourcePoint" />
+            <mxPoint x="950" y="10" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qfjTp1fp7wMlW4je52WR-5" edge="1" parent="1" source="user" style="endArrow=ERmany;startArrow=ERone;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="star">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580" y="40" as="sourcePoint" />
+            <mxPoint x="580" y="-30" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="class" name="5. Class dijagram - Backend">
+    <mxGraphModel dx="1414" dy="1645" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ctrl" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;startSize=26;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Controller sloj&lt;/div&gt;─────────────&lt;br&gt;AuthController&lt;br&gt;UserController&lt;br&gt;ConversationController&lt;br&gt;MessageController&lt;br&gt;GroupController&lt;br&gt;AdminController&lt;br&gt;FileController" vertex="1">
+          <mxGeometry height="200" width="200" x="80" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="svc" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;startSize=26;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Service sloj&lt;/div&gt;─────────────&lt;br&gt;AuthService&lt;br&gt;UserService&lt;br&gt;ConversationService&lt;br&gt;MessageService&lt;br&gt;GroupService&lt;br&gt;AdminService&lt;br&gt;EmailService&lt;br&gt;AudioServiceClient" vertex="1">
+          <mxGeometry height="220" width="220" x="360" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="repo" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;startSize=26;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Repository sloj&lt;/div&gt;─────────────&lt;br&gt;UserRepository&lt;br&gt;ConversationRepository&lt;br&gt;MessageRepository&lt;br&gt;GroupRepository&lt;br&gt;..." vertex="1">
+          <mxGeometry height="160" width="200" x="660" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ent" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;startSize=26;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Entity sloj&lt;/div&gt;─────────────&lt;br&gt;User&lt;br&gt;Conversation&lt;br&gt;Message&lt;br&gt;Group&lt;br&gt;..." vertex="1">
+          <mxGeometry height="140" width="200" x="660" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="sec" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;startSize=26;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Security / Config&lt;/div&gt;─────────────&lt;br&gt;SecurityConfig&lt;br&gt;JwtAuthFilter&lt;br&gt;JwtService&lt;br&gt;WebSocketConfig" vertex="1">
+          <mxGeometry height="130" width="200" x="80" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" edge="1" parent="1" source="ctrl" style="endArrow=open;endFill=0;html=1;dashed=1;" target="svc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" edge="1" parent="1" source="svc" style="endArrow=open;endFill=0;html=1;dashed=1;" target="repo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" edge="1" parent="1" source="repo" style="endArrow=open;endFill=0;html=1;dashed=1;" target="ent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" edge="1" parent="1" source="sec" style="endArrow=open;endFill=0;html=1;dashed=1;" target="ctrl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="seq-login" name="6. Sekvenca - Login K2">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="a" value="Korisnik" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" value="Angular" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;" vertex="1" parent="1">
+          <mxGeometry x="180" y="70" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="Spring Boot" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" vertex="1" parent="1">
+          <mxGeometry x="360" y="70" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="PostgreSQL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;" vertex="1" parent="1">
+          <mxGeometry x="550" y="70" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="la" value="" style="endArrow=none;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="75" y="140" as="sourcePoint" />
+            <mxPoint x="75" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lfe" value="" style="endArrow=none;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="230" y="110" as="sourcePoint" />
+            <mxPoint x="230" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lapi" value="" style="endArrow=none;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="110" as="sourcePoint" />
+            <mxPoint x="415" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ldb" value="" style="endArrow=none;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="605" y="110" as="sourcePoint" />
+            <mxPoint x="605" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1" value="username + password" style="endArrow=block;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="75" y="160" as="sourcePoint" />
+            <mxPoint x="230" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2" value="POST /api/auth/login" style="endArrow=block;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="230" y="200" as="sourcePoint" />
+            <mxPoint x="415" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3" value="SELECT user" style="endArrow=block;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="240" as="sourcePoint" />
+            <mxPoint x="605" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4" value="User" style="endArrow=open;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="605" y="280" as="sourcePoint" />
+            <mxPoint x="415" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s5" value="BCrypt + JWT" style="endArrow=open;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="435" y="320" as="sourcePoint" />
+            <mxPoint x="395" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s6" value="{ token, user }" style="endArrow=open;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="360" as="sourcePoint" />
+            <mxPoint x="230" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s7" value="redirect na chat listu" style="endArrow=open;dashed=1;html=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="230" y="400" as="sourcePoint" />
+            <mxPoint x="75" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="seq-msg" name="7. Sekvenca - Poruke K4 K5">
+    <mxGraphModel dx="1414" dy="745" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="s" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" value="Pošiljalac" vertex="1">
+          <mxGeometry height="60" width="30" x="40" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="fes" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="Angular (S)" vertex="1">
+          <mxGeometry height="40" width="90" x="120" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="api2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" value="Spring Boot" vertex="1">
+          <mxGeometry height="40" width="100" x="280" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ws2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;" value="WebSocket" vertex="1">
+          <mxGeometry height="40" width="100" x="440" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fer" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="Angular (R)" vertex="1">
+          <mxGeometry height="40" width="90" x="600" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" value="Primalac" vertex="1">
+          <mxGeometry height="60" width="30" x="760" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" edge="1" parent="1" style="endArrow=block;html=1;" value="POST /messages">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="140" as="sourcePoint" />
+            <mxPoint x="330" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" edge="1" parent="1" source="api2" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="180" as="sourcePoint" />
+            <mxPoint x="330" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" edge="1" parent="1" style="endArrow=block;html=1;" value="publish /topic/conversation/{id}">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="240" as="sourcePoint" />
+            <mxPoint x="490" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" edge="1" parent="1" style="endArrow=block;html=1;" value="nova poruka">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="280" as="sourcePoint" />
+            <mxPoint x="645" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" edge="1" parent="1" style="endArrow=block;html=1;" value="status → DELIVERED (✓✓)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="320" as="sourcePoint" />
+            <mxPoint x="330" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" edge="1" parent="1" style="endArrow=block;html=1;" value="status → READ (obojene ✓✓)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="380" as="sourcePoint" />
+            <mxPoint x="330" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wlRC7XZkgOh4lUcJ4JOw-2" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="489.5" y="100" as="sourcePoint" />
+            <mxPoint x="489.5" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wlRC7XZkgOh4lUcJ4JOw-3" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="644.5" y="100" as="sourcePoint" />
+            <mxPoint x="644.5" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wlRC7XZkgOh4lUcJ4JOw-4" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="100" as="sourcePoint" />
+            <mxPoint x="160" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="seq-voice" name="8. Sekvenca - Glas K10">
+    <mxGraphModel dx="1414" dy="745" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="650" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="k" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" value="Korisnik" vertex="1">
+          <mxGeometry height="60" width="30" x="50" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="fe3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="Angular&#xa;MediaRecorder" vertex="1">
+          <mxGeometry height="50" width="110" x="140" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="be3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" value="Spring Boot" vertex="1">
+          <mxGeometry height="40" width="100" x="320" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="au3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;" value="Audio Service" vertex="1">
+          <mxGeometry height="40" width="110" x="490" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fs3" parent="1" style="shape=folder;fontStyle=1;tabWidth=80;tabHeight=25;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;" value="Audio Storage" vertex="1">
+          <mxGeometry height="50" width="120" x="670" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="v1" edge="1" parent="1" style="endArrow=block;html=1;" value="snimi glas (WebM)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="65" y="140" as="sourcePoint" />
+            <mxPoint x="195" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v2" edge="1" parent="1" style="endArrow=block;html=1;" value="POST /messages/voice">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="195" y="180" as="sourcePoint" />
+            <mxPoint x="370" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v3" edge="1" parent="1" style="endArrow=block;html=1;" value="POST /api/audio/upload">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="220" as="sourcePoint" />
+            <mxPoint x="545" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4" edge="1" parent="1" style="endArrow=block;html=1;" value="sačuvaj .webm + .meta.json">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="260" as="sourcePoint" />
+            <mxPoint x="730" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v5" edge="1" parent="1" style="endArrow=open;dashed=1;html=1;" value="{ fileId, duration }">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="300" as="sourcePoint" />
+            <mxPoint x="370" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v6" edge="1" parent="1" style="endArrow=open;dashed=1;html=1;" value="INSERT message VOICE">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="340" as="sourcePoint" />
+            <mxPoint x="370" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v7" edge="1" parent="1" style="endArrow=block;html=1;" value="GET /audio/{id} Range">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="195" y="400" as="sourcePoint" />
+            <mxPoint x="545" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v8" edge="1" parent="1" style="endArrow=open;dashed=1;html=1;" value="206 Partial Content">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="440" as="sourcePoint" />
+            <mxPoint x="195" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oeWNZvCgoOQAgTNm5MCt-1" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="194.5" y="105" as="sourcePoint" />
+            <mxPoint x="194.5" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oeWNZvCgoOQAgTNm5MCt-2" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="369.5" y="100" as="sourcePoint" />
+            <mxPoint x="369.5" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oeWNZvCgoOQAgTNm5MCt-3" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="544.5" y="100" as="sourcePoint" />
+            <mxPoint x="544.5" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oeWNZvCgoOQAgTNm5MCt-4" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;" value="INSERT message + status SENT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="729.5" y="100" as="sourcePoint" />
+            <mxPoint x="729.5" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
