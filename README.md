@@ -51,7 +51,28 @@ docker compose up -d
 
 ### 2. Backend
 
-*(Uskoro — Faza 1)*
+Potrebna je **Java 17**.
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+| Endpoint | URL |
+|----------|-----|
+| Health check | http://localhost:8080/api/health |
+
+Provera:
+
+```bash
+curl http://localhost:8080/api/health
+```
+
+Očekivani odgovor:
+
+```json
+{"status":"UP","service":"sitapp-backend"}
+```
 
 ### 3. Frontend
 
