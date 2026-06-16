@@ -74,6 +74,13 @@ Očekivani odgovor:
 {"status":"UP","service":"sitapp-backend"}
 ```
 
+Dev admin nalog (kreira se pri prvom pokretanju):
+
+| Polje | Vrednost |
+|-------|----------|
+| Username | `admin` |
+| Password | `admin123` |
+
 ### 3. Frontend
 
 *(Uskoro — kasnije faze)*

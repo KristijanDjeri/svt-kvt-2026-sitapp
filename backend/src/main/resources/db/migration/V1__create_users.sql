@@ -1,0 +1,20 @@
+CREATE TABLE users (
+    id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    first_name VARCHAR(255) NOT NULL,
+    last_name VARCHAR(255) NOT NULL,
+    phone VARCHAR(255) UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    profile_picture VARCHAR(255),
+    about VARCHAR(500),
+    role VARCHAR(20) NOT NULL,
+    registration_status VARCHAR(20) NOT NULL,
+    blocked BOOLEAN NOT NULL DEFAULT FALSE,
+    block_reason VARCHAR(500),
+    block_date TIMESTAMP,
+    last_active TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN')),
+    CONSTRAINT users_registration_status_check CHECK (registration_status IN ('PENDING', 'APPROVED', 'REJECTED'))
+);
