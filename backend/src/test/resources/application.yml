@@ -18,3 +18,7 @@ spring:
   mail:
     host: localhost
     port: 1025
+
+sitapp:
+  upload:
+    profile-pictures-dir: target/test-uploads/profile-pictures
