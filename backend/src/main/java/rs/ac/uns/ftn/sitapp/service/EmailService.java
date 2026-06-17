@@ -29,4 +29,16 @@ public class EmailService {
         mailSender.send(message);
     }
 
+    public void sendPasswordChanged(User user) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(user.getEmail());
+        message.setSubject("SitApp - Password changed");
+        message.setText(
+                "Hello " + user.getFirstName() + ",\n\n"
+                        + "Your SitApp password was changed successfully.\n\n"
+                        + "If you did not make this change, contact the administrator immediately.");
+        mailSender.send(message);
+    }
+
 }
