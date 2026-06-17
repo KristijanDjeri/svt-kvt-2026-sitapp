@@ -1,0 +1,46 @@
+meta {
+  name: Start Direct Conversation (K3)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/conversations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "participantId": {{participantId}}
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.type: eq DIRECT
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.id) {
+    bru.setEnvVar("conversationId", String(body.id));
+    console.log("conversationId =", body.id);
+  }
+}
+
+docs {
+  ## K3 — Pokreni direct razgovor
+
+  Admin traži razgovor sa `participantId`.
+  Idempotentno — ponovljeni poziv vraća isti razgovor.
+  Čuva `conversationId`.
+}

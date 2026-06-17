@@ -1,0 +1,46 @@
+meta {
+  name: Login User (K2)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{testUsername}}",
+    "password": "{{testPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.token: isDefined
+  res.body.user.role: eq USER
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.token) {
+    bru.setEnvVar("userToken", body.token);
+    if (body.user && body.user.id) {
+      bru.setEnvVar("participantId", String(body.user.id));
+    }
+    console.log("userToken saved, user id =", body.user?.id);
+  }
+}
+
+docs {
+  ## K2 — Login običnog korisnika
+
+  Radi samo ako je korisnik APPROVED i nije blocked.
+  Čuva `userToken` i `participantId` (id ulogovanog usera).
+}

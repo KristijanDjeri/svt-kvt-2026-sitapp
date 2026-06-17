@@ -1,0 +1,27 @@
+meta {
+  name: Approve Registration (A1)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/admin/registrations/{{pendingUserId}}/approve
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.message: eq Registration approved
+}
+
+docs {
+  ## A1 — Odobri registraciju
+
+  Koristi `pendingUserId` iz environment-a.
+  Šalje email na MailHog (http://localhost:8025).
+}

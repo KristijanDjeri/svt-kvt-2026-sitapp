@@ -1,0 +1,32 @@
+meta {
+  name: Poll New Messages (K4)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: none
+  auth: bearer
+}
+
+params:query {
+  afterId: {{afterMessageId}}
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## K4 — Polling novih poruka
+
+  Vraća samo poruke sa `id > afterId`.
+  Frontend poziva ovaj endpoint na interval (npr. svake 2-3 sekunde).
+
+  Koristi `userToken` (primalac) da vidi poruke koje je admin poslao.
+}

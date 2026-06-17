@@ -1,0 +1,36 @@
+meta {
+  name: Mark Delivered (K5)
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "status": "DELIVERED"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## K5 — Status DELIVERED
+
+  Samo **primalac** može da ažurira status (ne pošiljalac).
+  Admin vidi ažurirani `deliveryStatus` pri sledećem GET/poll.
+}

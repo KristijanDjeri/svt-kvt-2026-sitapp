@@ -1,0 +1,57 @@
+meta {
+  name: E2E Flow Guide
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/health
+  body: none
+  auth: none
+}
+
+docs {
+  # Kompletan E2E test flow
+
+  Pokreni requeste **ovim redosledom** (ili koristi Run Collection):
+
+  ## Faza 1 — Setup
+  1. `00 - Health` → Health Check
+
+  ## Faza 2 — Registracija i odobravanje
+  2. `01 - Auth` → Register User (K1)
+  3. `01 - Auth` → Login Pending User (should fail) — opciono
+  4. `02 - Admin` → Login Admin (K2)
+  5. `02 - Admin` → Get Pending Registrations (A1)
+  6. `02 - Admin` → Approve Registration (A1)
+  7. Proveri MailHog: http://localhost:8025
+
+  ## Faza 3 — Login i pretraga
+  8. `01 - Auth` → Login User (K2)
+  9. `02 - Admin` → Login Admin (K2) — ponovo, za admin token
+  10. `03 - Users` → Search Users (K3)
+
+  ## Faza 4 — Chat
+  11. `04 - Conversations` → Start Direct Conversation (K3)
+  12. `05 - Messages` → Send Message (K4) — kao admin
+  13. `01 - Auth` → Login User (K2)
+  14. `05 - Messages` → Poll New Messages (K4)
+  15. `05 - Messages` → Mark Delivered (K5)
+  16. `05 - Messages` → Mark Read (K5)
+  17. `02 - Admin` → Login Admin (K2)
+  18. `05 - Messages` → Get All Messages (K4) — proveri deliveryStatus: READ
+  19. `04 - Conversations` → List Conversations (K6) — unreadCount: 0
+
+  ## Faza 5 — Profil
+  20. `01 - Auth` → Login User (K2)
+  21. `03 - Users` → Change Password (K9)
+  22. Proveri MailHog za password changed email
+
+  ## Faza 6 — Blokiranje (opciono, uništava login usera)
+  23. `02 - Admin` → Login Admin (K2)
+  24. `02 - Admin` → Block User (A2)
+  25. `01 - Auth` → Login User (K2) — očekuj 403 blocked
+
+  ---
+  Ovaj request je samo dokumentacija — health check potvrđuje da backend radi.
+}

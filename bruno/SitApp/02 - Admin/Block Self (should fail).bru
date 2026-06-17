@@ -1,0 +1,34 @@
+meta {
+  name: Block Self (should fail)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users/1/block
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "reason": "test"
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Negativan test — admin ne može da blokira samog sebe.
+  Pretpostavlja da je admin id=1 (AdminDataSeeder).
+}

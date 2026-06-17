@@ -1,0 +1,36 @@
+meta {
+  name: Mark Read (K5)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "status": "READ"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## K5 — Status READ
+
+  Primalac otvori razgovor → READ.
+  Admin vidi READ na svojim poslatim porukama (plave kvačice u UI).
+}

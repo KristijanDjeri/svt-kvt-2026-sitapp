@@ -1,0 +1,34 @@
+meta {
+  name: Start Conversation With Self (should fail)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/conversations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "participantId": 1
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Negativan test — ne možeš razgovor sa sobom.
+  Pretpostavlja admin id=1.
+}

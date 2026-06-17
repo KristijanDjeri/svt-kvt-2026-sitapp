@@ -1,0 +1,29 @@
+meta {
+  name: SitApp API
+}
+
+headers {
+  Accept: application/json
+}
+
+auth {
+  mode: none
+}
+
+docs {
+  # SitApp — KVT/SVT 2026 (ocena 6+7)
+
+  Backend REST API kolekcija za testiranje svih endpointa.
+
+  ## Pre pokretanja
+  1. `docker compose up -d` (PostgreSQL + MailHog)
+  2. `cd backend && ./mvnw spring-boot:run`
+  3. U Bruno: izaberi environment **Local**
+  4. Open Collection → folder `bruno/SitApp`
+
+  ## Dev nalog
+  - admin / admin123
+
+  ## Preporučen red testiranja
+  Pogledaj folder **99 - Test Flow** ili README.md u ovom folderu.
+}

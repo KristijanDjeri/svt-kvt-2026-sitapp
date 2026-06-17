@@ -1,0 +1,33 @@
+meta {
+  name: Update Status As Sender (should fail)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "status": "READ"
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Negativan test — pošiljalac ne može menjati delivery status.
+}

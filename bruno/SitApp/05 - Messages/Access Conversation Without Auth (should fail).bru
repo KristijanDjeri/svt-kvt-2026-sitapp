@@ -1,0 +1,19 @@
+meta {
+  name: Access Conversation Without Auth (should fail)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 403
+}
+
+docs {
+  Negativan test — zaštićeni endpoint bez JWT tokena.
+}

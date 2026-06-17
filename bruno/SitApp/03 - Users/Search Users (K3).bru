@@ -1,0 +1,40 @@
+meta {
+  name: Search Users (K3)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/users/search
+  body: none
+  auth: bearer
+}
+
+params:query {
+  q: marko
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (Array.isArray(body) && body.length > 0) {
+    bru.setEnvVar("participantId", String(body[0].id));
+    console.log("participantId =", body[0].id, "username =", body[0].username);
+  }
+}
+
+docs {
+  ## K3 — Pretraga korisnika
+
+  Query parametar `q` — pretraga po username, ime, prezime, email.
+  Isključuje tebe iz rezultata. Samo APPROVED, ne blocked.
+
+  Čuva `participantId` prvog rezultata.
+}

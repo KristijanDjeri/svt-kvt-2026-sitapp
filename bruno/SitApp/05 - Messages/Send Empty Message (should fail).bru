@@ -1,0 +1,33 @@
+meta {
+  name: Send Empty Message (should fail)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "content": ""
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Negativan test — prazan content (Bean Validation).
+}

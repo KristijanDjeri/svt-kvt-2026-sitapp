@@ -1,0 +1,32 @@
+meta {
+  name: Login Pending User (should fail)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{testUsername}}",
+    "password": "{{testPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 403
+}
+
+docs {
+  Negativan test — PENDING korisnik ne može da se uloguje.
+  Pokreni PRE admin approve (A1).
+  Očekivano: 403 Account is not approved
+}

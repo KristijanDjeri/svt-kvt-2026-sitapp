@@ -1,0 +1,32 @@
+meta {
+  name: Search Users with Filters (K3)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/users/search
+  body: none
+  auth: bearer
+}
+
+params:query {
+  q: marko
+  hasPhoto: true
+  activeSince: 2020-01-01T00:00:00Z
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## K3 — Pretraga sa filterima
+
+  - `hasPhoto=true` — samo korisnici sa profilnom slikom
+  - `activeSince` — ISO-8601 datum, last_active >= activeSince
+}

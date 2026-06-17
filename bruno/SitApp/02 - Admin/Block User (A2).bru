@@ -1,0 +1,37 @@
+meta {
+  name: Block User (A2)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users/{{participantId}}/block
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "reason": "{{blockReason}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.message: eq User blocked successfully
+}
+
+docs {
+  ## A2 — Blokiraj korisnika
+
+  Koristi `participantId` (id običnog korisnika, NE admina).
+  Posle blokiranja: Login User treba da vrati 403 Account is blocked.
+}

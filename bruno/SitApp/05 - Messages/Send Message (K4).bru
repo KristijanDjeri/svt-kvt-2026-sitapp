@@ -1,0 +1,48 @@
+meta {
+  name: Send Message (K4)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "content": "Zdravo, ovo je test poruka iz Bruno-a!"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.type: eq TEXT
+  res.body.deliveryStatus: eq SENT
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.id) {
+    bru.setEnvVar("messageId", String(body.id));
+    bru.setEnvVar("afterMessageId", String(body.id - 1));
+    console.log("messageId =", body.id);
+  }
+}
+
+docs {
+  ## K4 — Pošalji tekstualnu poruku
+
+  Samo učesnik razgovora može da šalje.
+  Ažurira `conversation.last_message_at`.
+  K5: automatski kreira message_status SENT za primaoce.
+}
