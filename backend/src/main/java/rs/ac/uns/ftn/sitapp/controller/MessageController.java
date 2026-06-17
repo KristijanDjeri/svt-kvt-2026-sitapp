@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +18,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import rs.ac.uns.ftn.sitapp.dto.MessageResponse;
 import rs.ac.uns.ftn.sitapp.dto.SendMessageRequest;
+import rs.ac.uns.ftn.sitapp.dto.UpdateMessageStatusRequest;
 import rs.ac.uns.ftn.sitapp.security.CustomUserDetails;
 import rs.ac.uns.ftn.sitapp.service.MessageService;
 
@@ -42,6 +44,19 @@ public class MessageController {
             @PathVariable Long conversationId,
             @Valid @RequestBody SendMessageRequest request) {
         return messageService.sendMessage(userDetails.getUser(), conversationId, request);
+    }
+
+    @PatchMapping("/{messageId}/status")
+    public MessageResponse updateMessageStatus(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long conversationId,
+            @PathVariable Long messageId,
+            @Valid @RequestBody UpdateMessageStatusRequest request) {
+        return messageService.updateMessageStatus(
+                userDetails.getUser(),
+                conversationId,
+                messageId,
+                request);
     }
 
 }
