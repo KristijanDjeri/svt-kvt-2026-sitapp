@@ -25,3 +25,5 @@ sitapp:
   jwt:
     secret: sitapp-test-jwt-secret-key-min-32-chars!
     expiration-ms: 86400000
+  mail:
+    from: sitapp-test@localhost

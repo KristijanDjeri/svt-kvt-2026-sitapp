@@ -40,6 +40,8 @@ sitapp:
   jwt:
     secret: sitapp-dev-jwt-secret-key-min-32-chars!
     expiration-ms: 86400000
+  mail:
+    from: sitapp@localhost
 
 server:
   port: 8080
