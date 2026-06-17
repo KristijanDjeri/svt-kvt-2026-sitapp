@@ -21,4 +21,15 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             @Param("conversationId") Long conversationId,
             @Param("afterId") Long afterId);
 
+    @Query("""
+            SELECT m FROM Message m
+            JOIN FETCH m.sender
+            WHERE m.id IN (
+                SELECT MAX(m2.id) FROM Message m2
+                WHERE m2.conversation.id IN :conversationIds
+                GROUP BY m2.conversation.id
+            )
+            """)
+    List<Message> findLatestMessagesForConversations(@Param("conversationIds") List<Long> conversationIds);
+
 }
