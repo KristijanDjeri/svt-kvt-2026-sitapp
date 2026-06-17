@@ -1,0 +1,24 @@
+package rs.ac.uns.ftn.sitapp.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import rs.ac.uns.ftn.sitapp.model.entity.Message;
+
+public interface MessageRepository extends JpaRepository<Message, Long> {
+
+    @Query("""
+            SELECT m FROM Message m
+            JOIN FETCH m.sender
+            WHERE m.conversation.id = :conversationId
+            AND (:afterId IS NULL OR m.id > :afterId)
+            ORDER BY m.createdAt ASC
+            """)
+    List<Message> findConversationMessages(
+            @Param("conversationId") Long conversationId,
+            @Param("afterId") Long afterId);
+
+}

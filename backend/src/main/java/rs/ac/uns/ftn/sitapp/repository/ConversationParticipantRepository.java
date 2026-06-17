@@ -6,4 +6,6 @@ import rs.ac.uns.ftn.sitapp.model.entity.ConversationParticipant;
 
 public interface ConversationParticipantRepository extends JpaRepository<ConversationParticipant, Long> {
 
+    boolean existsByConversationIdAndUserId(Long conversationId, Long userId);
+
 }
