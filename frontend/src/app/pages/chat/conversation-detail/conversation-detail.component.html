@@ -20,7 +20,9 @@
             <div class="meta">
               <span class="time">{{ message.createdAt | date: 'HH:mm' }}</span>
               @if (isMine(message) && message.deliveryStatus) {
-                <span class="ticks">{{ statusLabel(message.deliveryStatus) }}</span>
+                <span class="ticks" [class]="statusClass(message.deliveryStatus)">
+                  {{ statusLabel(message.deliveryStatus) }}
+                </span>
               }
             </div>
           </div>

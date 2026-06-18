@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Message, SendMessageRequest } from '../models/message.model';
+import { Message, SendMessageRequest, DeliveryStatus } from '../models/message.model';
 
 @Injectable({ providedIn: 'root' })
 export class MessageService {
@@ -24,6 +24,17 @@ export class MessageService {
     return this.http.post<Message>(
       `${environment.apiUrl}/api/conversations/${conversationId}/messages`,
       request
+    );
+  }
+
+  updateMessageStatus(
+    conversationId: number,
+    messageId: number,
+    status: DeliveryStatus
+  ): Observable<Message> {
+    return this.http.patch<Message>(
+      `${environment.apiUrl}/api/conversations/${conversationId}/messages/${messageId}/status`,
+      { status }
     );
   }
 }

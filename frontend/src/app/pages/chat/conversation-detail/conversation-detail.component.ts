@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { MessageService } from '../../../core/services/message.service';
-import { Message } from '../../../core/models/message.model';
+import { Message, DeliveryStatus } from '../../../core/models/message.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { ApiErrorResponse } from '../../../core/models/api-error.model';
 
@@ -38,6 +38,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private routeSub?: Subscription;
   private pollIntervalId?: ReturnType<typeof setInterval>;
   private shouldScroll = false;
+  private readonly statusUpdateInFlight = new Set<number>();
+  private readonly processedIncomingIds = new Set<number>();
 
   private readonly pollIntervalMs = 3000;
 
@@ -67,6 +69,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.messages = [];
       this.errorMessage = '';
       this.form.reset();
+      this.processedIncomingIds.clear();
+      this.statusUpdateInFlight.clear();
       this.stopPolling();
       this.loadTitle();
       this.loadMessages();
@@ -105,6 +109,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         this.messages = messages;
         this.loading = false;
         this.shouldScroll = true;
+        this.acknowledgeIncomingMessages(messages);
         this.startPolling();
       },
       error: (err: HttpErrorResponse) => {
@@ -140,22 +145,24 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
     request$.subscribe({
       next: (newMessages) => {
-        if (newMessages.length === 0) {
-          return;
+        if (newMessages.length > 0) {
+          const hadMessages = this.messages.length > 0;
+          const incomingFromOther = newMessages.some((m) => !this.isMine(m));
+
+          if (!hadMessages) {
+            this.messages = newMessages;
+          } else {
+            this.messages = [...this.messages, ...newMessages];
+          }
+
+          if (incomingFromOther) {
+            this.shouldScroll = true;
+          }
+
+          this.acknowledgeIncomingMessages(newMessages);
         }
 
-        const hadMessages = this.messages.length > 0;
-        const incomingFromOther = newMessages.some((m) => !this.isMine(m));
-
-        if (!hadMessages) {
-          this.messages = newMessages;
-        } else {
-          this.messages = [...this.messages, ...newMessages];
-        }
-
-        if (incomingFromOther) {
-          this.shouldScroll = true;
-        }
+        this.refreshDeliveryStatuses();
       }
     });
   }
@@ -212,6 +219,77 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       default:
         return '';
     }
+  }
+
+  statusClass(status: Message['deliveryStatus']): string {
+    switch (status) {
+      case 'READ':
+        return 'read';
+      case 'DELIVERED':
+        return 'delivered';
+      case 'SENT':
+        return 'sent';
+      default:
+        return '';
+    }
+  }
+
+  private acknowledgeIncomingMessages(messages: Message[]): void {
+    for (const message of messages) {
+      if (this.isMine(message) || this.processedIncomingIds.has(message.id)) {
+        continue;
+      }
+
+      this.processedIncomingIds.add(message.id);
+      this.markDeliveredThenRead(message.id);
+    }
+  }
+
+  private markDeliveredThenRead(messageId: number): void {
+    if (this.statusUpdateInFlight.has(messageId)) {
+      return;
+    }
+
+    this.statusUpdateInFlight.add(messageId);
+
+    this.messageService
+      .updateMessageStatus(this.conversationId, messageId, 'DELIVERED')
+      .subscribe({
+        next: () => this.markRead(messageId),
+        error: () => this.markRead(messageId)
+      });
+  }
+
+  private markRead(messageId: number): void {
+    this.messageService
+      .updateMessageStatus(this.conversationId, messageId, 'READ')
+      .subscribe({
+        next: () => this.statusUpdateInFlight.delete(messageId),
+        error: () => this.statusUpdateInFlight.delete(messageId)
+      });
+  }
+
+  private refreshDeliveryStatuses(): void {
+    if (!this.messages.some((message) => this.isMine(message))) {
+      return;
+    }
+
+    this.messageService.getMessages(this.conversationId).subscribe({
+      next: (allMessages) => {
+        const statusById = new Map<number, DeliveryStatus | null>();
+        for (const message of allMessages) {
+          if (this.isMine(message)) {
+            statusById.set(message.id, message.deliveryStatus);
+          }
+        }
+
+        this.messages = this.messages.map((message) =>
+          statusById.has(message.id)
+            ? { ...message, deliveryStatus: statusById.get(message.id) ?? message.deliveryStatus }
+            : message
+        );
+      }
+    });
   }
 
   private scrollToBottom(): void {
