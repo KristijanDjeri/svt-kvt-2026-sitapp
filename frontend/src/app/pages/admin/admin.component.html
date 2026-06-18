@@ -6,53 +6,86 @@
     <a href="http://localhost:8025" target="_blank" rel="noopener">localhost:8025</a>
   </p>
 
-  @if (successMessage) {
-    <div class="success-banner">{{ successMessage }}</div>
-  }
+  <section class="section">
+    <h2>Registracije na čekanju (A1)</h2>
 
-  @if (errorMessage) {
-    <div class="error-banner">{{ errorMessage }}</div>
-  }
+    @if (approvalSuccess) {
+      <div class="success-banner">{{ approvalSuccess }}</div>
+    }
 
-  @if (loading) {
-    <p class="status">Učitavanje...</p>
-  } @else if (pending.length === 0) {
-    <p class="status">Nema registracija na čekanju.</p>
-  } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Korisnik</th>
-            <th>Email</th>
-            <th>Telefon</th>
-            <th>Datum</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (registration of pending; track registration.id) {
+    @if (approvalError) {
+      <div class="error-banner">{{ approvalError }}</div>
+    }
+
+    @if (loading) {
+      <p class="status">Učitavanje...</p>
+    } @else if (pending.length === 0) {
+      <p class="status">Nema registracija na čekanju.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
             <tr>
-              <td>
-                <strong>{{ registration.username }}</strong>
-                <div class="sub">{{ registration.firstName }} {{ registration.lastName }}</div>
-              </td>
-              <td>{{ registration.email }}</td>
-              <td>{{ registration.phone || '—' }}</td>
-              <td>{{ registration.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
-              <td>
-                <button
-                  type="button"
-                  (click)="approve(registration.id)"
-                  [disabled]="approvingId === registration.id"
-                >
-                  {{ approvingId === registration.id ? 'Odobravanje...' : 'Odobri' }}
-                </button>
-              </td>
+              <th>Korisnik</th>
+              <th>Email</th>
+              <th>Telefon</th>
+              <th>Datum</th>
+              <th></th>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+          </thead>
+          <tbody>
+            @for (registration of pending; track registration.id) {
+              <tr>
+                <td>
+                  <strong>{{ registration.username }}</strong>
+                  <div class="sub">{{ registration.firstName }} {{ registration.lastName }}</div>
+                </td>
+                <td>{{ registration.email }}</td>
+                <td>{{ registration.phone || '—' }}</td>
+                <td>{{ registration.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                <td>
+                  <button
+                    type="button"
+                    (click)="approve(registration.id)"
+                    [disabled]="approvingId === registration.id"
+                  >
+                    {{ approvingId === registration.id ? 'Odobravanje...' : 'Odobri' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="section">
+    <h2>Blokiranje korisnika (A2)</h2>
+    <p class="hint">Unesi ID korisnika (vidljiv posle pretrage u chatu ili iz baze).</p>
+
+    @if (blockSuccess) {
+      <div class="success-banner">{{ blockSuccess }}</div>
+    }
+
+    @if (blockError) {
+      <div class="error-banner">{{ blockError }}</div>
+    }
+
+    <form class="block-form" [formGroup]="blockForm" (ngSubmit)="blockUser()">
+      <label>
+        ID korisnika
+        <input type="text" formControlName="userId" inputmode="numeric" />
+      </label>
+
+      <label>
+        Razlog blokiranja
+        <textarea formControlName="reason" rows="3"></textarea>
+      </label>
+
+      <button type="submit" [disabled]="blocking">
+        {{ blocking ? 'Blokiranje...' : 'Blokiraj korisnika' }}
+      </button>
+    </form>
+  </section>
 </div>
