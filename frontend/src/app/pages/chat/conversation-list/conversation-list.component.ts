@@ -7,8 +7,10 @@ import { ConversationService } from '../../../core/services/conversation.service
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
+import { getProfilePictureUrl } from '../../../core/utils/profile-picture.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { UserSearchComponent } from '../user-search/user-search.component';
+import { UserSummary } from '../../../core/models/conversation.model';
 
 @Component({
   selector: 'app-conversation-list',
@@ -78,6 +80,26 @@ export class ConversationListComponent implements OnInit, OnDestroy {
 
   title(conversation: ConversationListItem): string {
     return getConversationTitle(conversation, this.currentUserId);
+  }
+
+  avatarUrl(conversation: ConversationListItem): string | null {
+    const other = this.otherParticipant(conversation);
+    return getProfilePictureUrl(other?.profilePicture);
+  }
+
+  avatarInitials(conversation: ConversationListItem): string {
+    const other = this.otherParticipant(conversation);
+    if (!other) {
+      return '?';
+    }
+
+    const first = other.firstName.charAt(0) || '';
+    const last = other.lastName.charAt(0) || '';
+    return (first + last).toUpperCase() || other.username.charAt(0).toUpperCase();
+  }
+
+  private otherParticipant(conversation: ConversationListItem): UserSummary | undefined {
+    return conversation.participants.find((p) => p.id !== this.currentUserId);
   }
 
   onConversationStarted(conversationId: number): void {

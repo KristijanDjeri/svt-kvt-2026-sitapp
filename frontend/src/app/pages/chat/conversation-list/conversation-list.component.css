@@ -39,11 +39,42 @@
 }
 
 .conversation-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   padding: 0.85rem 1rem;
   text-decoration: none;
   color: inherit;
   border-bottom: 1px solid #f0f0f0;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #dfe5e7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-fallback {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #54656f;
+}
+
+.item-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .conversation-item:hover,

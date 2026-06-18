@@ -31,33 +31,33 @@ public class AdminRegistrationService {
     @Transactional
     public AdminActionResponse approveRegistration(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Korisnik nije pronađen"));
 
         if (user.getRegistrationStatus() != RegistrationStatus.PENDING) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration is not pending");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registracija nije na čekanju");
         }
 
         user.setRegistrationStatus(RegistrationStatus.APPROVED);
         userRepository.save(user);
         emailService.sendRegistrationApproved(user);
 
-        return new AdminActionResponse("Registration approved");
+        return new AdminActionResponse("Registracija je odobrena");
     }
 
     @Transactional
     public AdminActionResponse rejectRegistration(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Korisnik nije pronađen"));
 
         if (user.getRegistrationStatus() != RegistrationStatus.PENDING) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration is not pending");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registracija nije na čekanju");
         }
 
         user.setRegistrationStatus(RegistrationStatus.REJECTED);
         userRepository.save(user);
         emailService.sendRegistrationRejected(user);
 
-        return new AdminActionResponse("Registration rejected");
+        return new AdminActionResponse("Registracija je odbijena");
     }
 
 }

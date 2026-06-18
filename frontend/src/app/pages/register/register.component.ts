@@ -21,13 +21,15 @@ export class RegisterComponent {
   successMessage = '';
   profilePicture: File | null = null;
 
+  readonly minPasswordLength = 8;
+
   form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(100)]],
+    password: ['', [Validators.required, Validators.minLength(this.minPasswordLength), Validators.maxLength(100)]],
     firstName: ['', [Validators.required, Validators.maxLength(100)]],
     lastName: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email]],
-    phone: ['', Validators.maxLength(30)]
+    phone: ['', [Validators.required, Validators.maxLength(30)]]
   });
 
   onFileSelected(event: Event): void {
@@ -52,7 +54,7 @@ export class RegisterComponent {
 
     const { phone, ...rest } = this.form.getRawValue();
 
-    this.auth.register({ ...rest, phone: phone || undefined }, this.profilePicture).subscribe({
+    this.auth.register({ ...rest, phone }, this.profilePicture).subscribe({
       next: (response) => {
         this.successMessage = response.message;
         this.form.reset();

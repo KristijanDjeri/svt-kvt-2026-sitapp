@@ -24,23 +24,32 @@
           routerLinkActive="active"
           class="conversation-item"
         >
-          <div class="item-top">
-            <span class="name">{{ title(conversation) }}</span>
-            @if (conversation.lastMessageAt) {
-              <span class="time">{{ conversation.lastMessageAt | date: 'HH:mm' }}</span>
+          <div class="avatar">
+            @if (avatarUrl(conversation); as url) {
+              <img [src]="url" [alt]="title(conversation)" />
+            } @else {
+              <span class="avatar-fallback">{{ avatarInitials(conversation) }}</span>
             }
           </div>
-          <div class="item-bottom">
-            <span class="preview">
-              @if (conversation.lastMessage) {
-                {{ conversation.lastMessage.content }}
-              } @else {
-                Nema poruka
+          <div class="item-content">
+            <div class="item-top">
+              <span class="name">{{ title(conversation) }}</span>
+              @if (conversation.lastMessageAt) {
+                <span class="time">{{ conversation.lastMessageAt | date: 'HH:mm' }}</span>
               }
-            </span>
-            @if (conversation.unreadCount > 0) {
-              <span class="badge">{{ conversation.unreadCount }}</span>
-            }
+            </div>
+            <div class="item-bottom">
+              <span class="preview">
+                @if (conversation.lastMessage) {
+                  {{ conversation.lastMessage.content }}
+                } @else {
+                  Nema poruka
+                }
+              </span>
+              @if (conversation.unreadCount > 0) {
+                <span class="badge">{{ conversation.unreadCount }}</span>
+              }
+            </div>
           </div>
         </a>
       </li>

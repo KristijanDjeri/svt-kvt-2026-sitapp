@@ -1,5 +1,5 @@
 <form class="search-form" [formGroup]="form" (ngSubmit)="search()">
-  <input type="text" formControlName="q" placeholder="Pretraži korisnike..." />
+  <input type="text" formControlName="q" placeholder="Pretraži po imenu, korisničkom imenu, emailu ili telefonu..." />
   <button type="submit" [disabled]="searching">
     {{ searching ? '...' : 'Traži' }}
   </button>

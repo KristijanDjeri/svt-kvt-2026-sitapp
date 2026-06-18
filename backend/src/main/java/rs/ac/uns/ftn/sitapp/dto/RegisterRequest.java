@@ -26,6 +26,7 @@ public class RegisterRequest {
     @Size(max = 100)
     private String lastName;
 
+    @NotBlank
     @Size(max = 30)
     private String phone;
 

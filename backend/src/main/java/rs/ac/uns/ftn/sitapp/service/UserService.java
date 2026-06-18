@@ -51,21 +51,21 @@ public class UserService {
     @Transactional
     public AdminActionResponse changePassword(User currentUser, ChangePasswordRequest request) {
         User user = userRepository.findById(currentUser.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Korisnik nije pronađen"));
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trenutna lozinka nije ispravna");
         }
 
         if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password must be different from current password");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nova lozinka mora biti različita od trenutne");
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
         emailService.sendPasswordChanged(user);
 
-        return new AdminActionResponse("Password changed successfully");
+        return new AdminActionResponse("Lozinka je uspešno promenjena");
     }
 
 }

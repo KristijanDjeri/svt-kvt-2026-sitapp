@@ -16,6 +16,9 @@
       @for (message of messages; track message.id) {
         <div class="bubble-row" [class.mine]="isMine(message)">
           <div class="bubble">
+            @if (!isMine(message)) {
+              <p class="sender-name">{{ message.sender.firstName }} {{ message.sender.lastName }}</p>
+            }
             <p class="content">{{ message.content }}</p>
             <div class="meta">
               <span class="time">{{ message.createdAt | date: 'HH:mm' }}</span>

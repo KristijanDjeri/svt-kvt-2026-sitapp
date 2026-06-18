@@ -96,3 +96,9 @@ button:disabled {
   color: #128c7e;
   font-weight: 500;
 }
+
+.field-error {
+  color: #b42318;
+  font-size: 0.8rem;
+  font-weight: 400;
+}

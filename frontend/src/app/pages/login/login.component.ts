@@ -39,7 +39,7 @@ export class LoginComponent {
         this.router.navigate(['/chat']);
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = getApiErrorMessage(err, 'Sign in failed');
+        this.errorMessage = getApiErrorMessage(err, 'Prijava nije uspela');
         this.loading = false;
       },
       complete: () => {

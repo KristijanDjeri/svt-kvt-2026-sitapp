@@ -1,7 +1,7 @@
 <div class="auth-page">
   <div class="auth-card">
-    <h1>Sign in</h1>
-    <p class="subtitle">SitApp — razmena poruka</p>
+    <h1>Prijava</h1>
+    <p class="subtitle">SitApp, razmena poruka</p>
 
     @if (errorMessage) {
       <div class="error-banner">{{ errorMessage }}</div>
@@ -19,7 +19,7 @@
       </label>
 
       <button type="submit" [disabled]="loading">
-        {{ loading ? 'Signing in...' : 'Sign in' }}
+        {{ loading ? 'Prijavljivanje...' : 'Prijavi se' }}
       </button>
     </form>
 

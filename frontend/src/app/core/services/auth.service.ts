@@ -31,9 +31,7 @@ export class AuthService {
     formData.append('firstName', request.firstName);
     formData.append('lastName', request.lastName);
     formData.append('email', request.email);
-    if (request.phone) {
-      formData.append('phone', request.phone);
-    }
+    formData.append('phone', request.phone);
     formData.append('profilePicture', profilePicture);
 
     return this.http.post<RegisterResponse>(

@@ -25,6 +25,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByRegistrationStatusOrderByCreatedAtAsc(RegistrationStatus registrationStatus);
 
+    List<User> findByRegistrationStatusAndBlockedFalseOrderByUsernameAsc(RegistrationStatus registrationStatus);
+
     @Query("""
             SELECT u FROM User u
             WHERE u.id <> :currentUserId
@@ -35,6 +37,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                 OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', :query, '%'))
                 OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :query, '%'))
                 OR LOWER(u.email) LIKE LOWER(CONCAT('%', :query, '%'))
+                OR u.phone LIKE CONCAT('%', :query, '%')
             )
             AND (:hasPhoto = false OR u.profilePicture IS NOT NULL)
             AND (:filterByActiveSince = false OR u.lastActive >= :activeSince)

@@ -29,12 +29,12 @@ public class FileStorageService {
 
     public String storeProfilePicture(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile picture is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profilna slika je obavezna");
         }
 
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile picture must be JPEG, PNG or WebP");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profilna slika mora biti JPEG, PNG ili WebP");
         }
 
         String extension = switch (contentType) {
@@ -52,8 +52,21 @@ public class FileStorageService {
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
             return filename;
         } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to store profile picture");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Čuvanje profilne slike nije uspelo");
         }
+    }
+
+    public Path resolveProfilePicture(String filename) {
+        if (filename == null || filename.isBlank() || filename.contains("..") || filename.contains("/")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Neispravno ime fajla");
+        }
+
+        Path file = profilePicturesDir.resolve(filename).normalize();
+        if (!file.startsWith(profilePicturesDir.normalize()) || !Files.exists(file)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Profilna slika nije pronađena");
+        }
+
+        return file;
     }
 
 }

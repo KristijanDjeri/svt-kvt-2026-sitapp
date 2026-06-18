@@ -1,5 +1,5 @@
 <div class="admin-page">
-  <h1>Admin panel</h1>
+  <h1>Administratorski panel</h1>
 
   <p class="mailhog-note">
     Email obaveštenja se šalju u MailHog:
@@ -41,7 +41,7 @@
                   <div class="sub">{{ registration.firstName }} {{ registration.lastName }}</div>
                 </td>
                 <td>{{ registration.email }}</td>
-                <td>{{ registration.phone || '—' }}</td>
+                <td>{{ registration.phone || 'nema' }}</td>
                 <td>{{ registration.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
                 <td class="actions">
                   <button
@@ -70,8 +70,39 @@
   </section>
 
   <section class="section">
+    <h2>Korisnici</h2>
+
+    @if (usersLoading) {
+      <p class="status">Učitavanje korisnika...</p>
+    } @else if (users.length === 0) {
+      <p class="status">Nema odobrenih korisnika.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Korisničko ime</th>
+              <th>Ime i prezime</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users; track user.id) {
+              <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.firstName }} {{ user.lastName }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="section">
     <h2>Blokiranje korisnika (A2)</h2>
-    <p class="hint">Unesi ID korisnika (vidljiv posle pretrage u chatu ili iz baze).</p>
+    <p class="hint">Pretraži korisnika po korisničkom imenu i izaberi ga iz liste.</p>
 
     @if (blockSuccess) {
       <div class="success-banner">{{ blockSuccess }}</div>
@@ -82,9 +113,26 @@
     }
 
     <form class="block-form" [formGroup]="blockForm" (ngSubmit)="blockUser()">
-      <label>
-        ID korisnika
-        <input type="text" formControlName="userId" inputmode="numeric" />
+      <label class="search-field">
+        Korisnik
+        <input
+          type="text"
+          formControlName="userQuery"
+          placeholder="Unesi korisničko ime..."
+          autocomplete="off"
+          (input)="onUserQueryInput()"
+        />
+        @if (showUserSuggestions) {
+          <ul class="suggestions">
+            @for (user of userSearchResults; track user.id) {
+              <li>
+                <button type="button" (click)="selectUser(user)">
+                  {{ user.username }} (ID: {{ user.id }}) - {{ user.firstName }} {{ user.lastName }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
       </label>
 
       <label>

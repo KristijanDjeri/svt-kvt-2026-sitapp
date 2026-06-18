@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -34,18 +33,18 @@ public class AuthService {
     @Transactional
     public LoginResponse login(LoginRequest request) {
         User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Pogrešno korisničko ime ili lozinka"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Pogrešno korisničko ime ili lozinka");
         }
 
         if (user.getRegistrationStatus() != RegistrationStatus.APPROVED) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is not approved");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nalog nije odobren");
         }
 
         if (user.isBlocked()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is blocked");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nalog je blokiran");
         }
 
         user.setLastActive(Instant.now());
@@ -66,7 +65,7 @@ public class AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
-                .phone(StringUtils.hasText(request.getPhone()) ? request.getPhone() : null)
+                .phone(request.getPhone().trim())
                 .email(request.getEmail())
                 .profilePicture(storedFilename)
                 .role(Role.USER)
@@ -80,18 +79,18 @@ public class AuthService {
                 saved.getId(),
                 saved.getUsername(),
                 saved.getRegistrationStatus(),
-                "Registration request submitted. Wait for admin approval.");
+                "Zahtev za registraciju je poslat. Sačekajte odobrenje administratora.");
     }
 
     private void validateUniqueFields(RegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Korisničko ime već postoji");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email već postoji");
         }
-        if (StringUtils.hasText(request.getPhone()) && userRepository.existsByPhone(request.getPhone())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone already exists");
+        if (userRepository.existsByPhone(request.getPhone())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Broj telefona već postoji");
         }
     }
 

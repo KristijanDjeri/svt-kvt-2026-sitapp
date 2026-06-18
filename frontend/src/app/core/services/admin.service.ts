@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { AdminActionResponse } from '../models/admin-action.model';
 import { BlockUserRequest } from '../models/block-user-request.model';
 import { PendingRegistration } from '../models/pending-registration.model';
+import { UserSummary } from '../models/conversation.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -14,6 +15,10 @@ export class AdminService {
     return this.http.get<PendingRegistration[]>(
       `${environment.apiUrl}/api/admin/registrations`
     );
+  }
+
+  getUsers(): Observable<UserSummary[]> {
+    return this.http.get<UserSummary[]>(`${environment.apiUrl}/api/admin/users`);
   }
 
   approveRegistration(id: number): Observable<AdminActionResponse> {
