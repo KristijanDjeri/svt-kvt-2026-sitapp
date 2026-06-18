@@ -1,0 +1,45 @@
+<div class="profile-page">
+  <div class="profile-card">
+    <h1>Profil</h1>
+
+    @if (user) {
+      <p class="user-info">{{ user.firstName }} {{ user.lastName }} ({{ user.username }})</p>
+    }
+
+    <p class="mailhog-note">
+      Email obaveštenje ide u MailHog:
+      <a href="http://localhost:8025" target="_blank" rel="noopener">localhost:8025</a>
+    </p>
+
+    @if (successMessage) {
+      <div class="success-banner">{{ successMessage }}</div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-banner">{{ errorMessage }}</div>
+    }
+
+    <h2>Promena lozinke</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label>
+        Trenutna lozinka
+        <input type="password" formControlName="currentPassword" autocomplete="current-password" />
+      </label>
+
+      <label>
+        Nova lozinka
+        <input type="password" formControlName="newPassword" autocomplete="new-password" />
+      </label>
+
+      <label>
+        Potvrdi novu lozinku
+        <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+      </label>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Čuvanje...' : 'Promeni lozinku' }}
+      </button>
+    </form>
+  </div>
+</div>
