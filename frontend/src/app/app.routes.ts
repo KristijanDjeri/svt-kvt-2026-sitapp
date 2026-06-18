@@ -23,7 +23,21 @@ export const routes: Routes = [
       { path: '', redirectTo: 'chat', pathMatch: 'full' },
       {
         path: 'chat',
-        loadComponent: () => import('./pages/chat/chat.component').then(m => m.ChatComponent)
+        loadComponent: () => import('./pages/chat/chat.component').then(m => m.ChatComponent),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/chat/chat-empty/chat-empty.component').then(m => m.ChatEmptyComponent)
+          },
+          {
+            path: ':conversationId',
+            loadComponent: () =>
+              import('./pages/chat/conversation-detail/conversation-detail.component').then(
+                m => m.ConversationDetailComponent
+              )
+          }
+        ]
       },
       {
         path: 'admin',

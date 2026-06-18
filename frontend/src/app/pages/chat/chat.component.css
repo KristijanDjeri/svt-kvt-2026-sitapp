@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  height: calc(100vh - 56px);
+}
+
+.chat-layout {
+  display: flex;
+  height: 100%;
+}
+
+.sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid #ddd;
+  overflow-y: auto;
+}
+
+.chat-main {
+  flex: 1;
+  background: #e5ddd5;
+  overflow: hidden;
+}
