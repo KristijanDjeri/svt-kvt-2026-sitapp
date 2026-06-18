@@ -1,0 +1,86 @@
+.admin-page {
+  padding: 1.5rem;
+  max-width: 960px;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+.mailhog-note {
+  margin: 0 0 1.25rem;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.mailhog-note a {
+  color: #128c7e;
+}
+
+.success-banner,
+.error-banner {
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.success-banner {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.error-banner {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.status {
+  color: #666;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+th {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 600;
+}
+
+.sub {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+button {
+  padding: 0.4rem 0.75rem;
+  background: #128c7e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

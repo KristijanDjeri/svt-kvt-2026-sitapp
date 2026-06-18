@@ -1,0 +1,58 @@
+<div class="admin-page">
+  <h1>Admin panel</h1>
+
+  <p class="mailhog-note">
+    Email obaveštenja se šalju u MailHog:
+    <a href="http://localhost:8025" target="_blank" rel="noopener">localhost:8025</a>
+  </p>
+
+  @if (successMessage) {
+    <div class="success-banner">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-banner">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <p class="status">Učitavanje...</p>
+  } @else if (pending.length === 0) {
+    <p class="status">Nema registracija na čekanju.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Korisnik</th>
+            <th>Email</th>
+            <th>Telefon</th>
+            <th>Datum</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (registration of pending; track registration.id) {
+            <tr>
+              <td>
+                <strong>{{ registration.username }}</strong>
+                <div class="sub">{{ registration.firstName }} {{ registration.lastName }}</div>
+              </td>
+              <td>{{ registration.email }}</td>
+              <td>{{ registration.phone || '—' }}</td>
+              <td>{{ registration.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+              <td>
+                <button
+                  type="button"
+                  (click)="approve(registration.id)"
+                  [disabled]="approvingId === registration.id"
+                >
+                  {{ approvingId === registration.id ? 'Odobravanje...' : 'Odobri' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
