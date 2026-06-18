@@ -1,0 +1,30 @@
+<form class="search-form" [formGroup]="form" (ngSubmit)="search()">
+  <input type="text" formControlName="q" placeholder="Pretraži korisnike..." />
+  <button type="submit" [disabled]="searching">
+    {{ searching ? '...' : 'Traži' }}
+  </button>
+</form>
+
+@if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+}
+
+@if (results.length > 0) {
+  <ul class="results">
+    @for (user of results; track user.id) {
+      <li>
+        <button
+          type="button"
+          class="result-item"
+          (click)="startConversation(user)"
+          [disabled]="startingId === user.id"
+        >
+          <span class="name">{{ user.firstName }} {{ user.lastName }}</span>
+          <span class="username">{{ '@' + user.username }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+} @else if (hasSearched && !searching) {
+  <p class="empty">Nema rezultata.</p>
+}

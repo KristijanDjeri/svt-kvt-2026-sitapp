@@ -1,6 +1,13 @@
 <div class="list-header">
   <h2>Razgovori</h2>
+  <button type="button" class="btn-new" (click)="showSearch = !showSearch">
+    {{ showSearch ? 'Zatvori' : '+ Novi' }}
+  </button>
 </div>
+
+@if (showSearch) {
+  <app-user-search (conversationStarted)="onConversationStarted($event)" />
+}
 
 @if (loading) {
   <p class="status">Učitavanje...</p>

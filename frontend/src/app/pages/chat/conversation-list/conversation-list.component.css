@@ -1,7 +1,20 @@
 .list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 1rem;
   background: #f0f2f5;
   border-bottom: 1px solid #ddd;
+}
+
+.btn-new {
+  padding: 0.35rem 0.65rem;
+  background: #128c7e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .list-header h2 {

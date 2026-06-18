@@ -25,3 +25,10 @@ export interface ConversationListItem {
   lastMessage: LastMessagePreview | null;
   unreadCount: number;
 }
+
+export interface ConversationResponse {
+  id: number;
+  type: ConversationType;
+  createdAt: string;
+  participants: UserSummary[];
+}
