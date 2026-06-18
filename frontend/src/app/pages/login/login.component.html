@@ -1,0 +1,30 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <h1>Prijava</h1>
+    <p class="subtitle">SitApp — razmena poruka</p>
+
+    @if (errorMessage) {
+      <div class="error-banner">{{ errorMessage }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label>
+        Korisničko ime
+        <input type="text" formControlName="username" autocomplete="username" />
+      </label>
+
+      <label>
+        Lozinka
+        <input type="password" formControlName="password" autocomplete="current-password" />
+      </label>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Prijava...' : 'Prijavi se' }}
+      </button>
+    </form>
+
+    <p class="footer-link">
+      Nemaš nalog? <a routerLink="/register">Registruj se</a>
+    </p>
+  </div>
+</div>

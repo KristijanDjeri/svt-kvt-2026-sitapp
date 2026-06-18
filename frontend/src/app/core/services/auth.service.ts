@@ -1,9 +1,27 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { TOKEN_KEY, USER_KEY } from '../constants/storage-keys';
+import { LoginRequest } from '../models/login-request.model';
+import { LoginResponse } from '../models/login-response.model';
 import { User } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly http = inject(HttpClient);
+
+  login(request: LoginRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${environment.apiUrl}/api/auth/login`, request)
+      .pipe(
+        tap((response) => {
+          localStorage.setItem(TOKEN_KEY, response.token);
+          localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+        })
+      );
+  }
+
   getToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }
