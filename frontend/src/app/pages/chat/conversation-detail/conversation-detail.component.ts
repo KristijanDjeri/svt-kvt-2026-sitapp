@@ -36,7 +36,10 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLDivElement>;
 
   private routeSub?: Subscription;
+  private pollIntervalId?: ReturnType<typeof setInterval>;
   private shouldScroll = false;
+
+  private readonly pollIntervalMs = 3000;
 
   conversationId = 0;
   title = 'Razgovor';
@@ -64,6 +67,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.messages = [];
       this.errorMessage = '';
       this.form.reset();
+      this.stopPolling();
       this.loadTitle();
       this.loadMessages();
     });
@@ -71,6 +75,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
+    this.stopPolling();
   }
 
   ngAfterViewChecked(): void {
@@ -100,6 +105,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         this.messages = messages;
         this.loading = false;
         this.shouldScroll = true;
+        this.startPolling();
       },
       error: (err: HttpErrorResponse) => {
         const apiError = err.error as ApiErrorResponse | null;
@@ -107,6 +113,59 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         this.loading = false;
       }
     });
+  }
+
+  private startPolling(): void {
+    this.stopPolling();
+    this.pollIntervalId = setInterval(() => this.pollMessages(), this.pollIntervalMs);
+  }
+
+  private stopPolling(): void {
+    if (this.pollIntervalId !== undefined) {
+      clearInterval(this.pollIntervalId);
+      this.pollIntervalId = undefined;
+    }
+  }
+
+  private pollMessages(): void {
+    if (!this.conversationId || this.loading) {
+      return;
+    }
+
+    const afterId = this.lastMessageId;
+    const request$ =
+      afterId !== undefined
+        ? this.messageService.getMessages(this.conversationId, afterId)
+        : this.messageService.getMessages(this.conversationId);
+
+    request$.subscribe({
+      next: (newMessages) => {
+        if (newMessages.length === 0) {
+          return;
+        }
+
+        const hadMessages = this.messages.length > 0;
+        const incomingFromOther = newMessages.some((m) => !this.isMine(m));
+
+        if (!hadMessages) {
+          this.messages = newMessages;
+        } else {
+          this.messages = [...this.messages, ...newMessages];
+        }
+
+        if (incomingFromOther) {
+          this.shouldScroll = true;
+        }
+      }
+    });
+  }
+
+  private get lastMessageId(): number | undefined {
+    if (this.messages.length === 0) {
+      return undefined;
+    }
+
+    return this.messages[this.messages.length - 1].id;
   }
 
   send(): void {
