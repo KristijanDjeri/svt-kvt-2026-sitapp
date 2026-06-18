@@ -56,7 +56,8 @@ public class AuthService {
 
     @Transactional
     public RegisterResponse register(RegisterRequest request, MultipartFile profilePicture) {
-        validateUniqueFields(request);
+        String phone = request.getPhone().trim();
+        validateUniqueFields(request, phone);
 
         String storedFilename = fileStorageService.storeProfilePicture(profilePicture);
 
@@ -65,7 +66,7 @@ public class AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
-                .phone(request.getPhone().trim())
+                .phone(phone)
                 .email(request.getEmail())
                 .profilePicture(storedFilename)
                 .role(Role.USER)
@@ -82,14 +83,14 @@ public class AuthService {
                 "Zahtev za registraciju je poslat. Sačekajte odobrenje administratora.");
     }
 
-    private void validateUniqueFields(RegisterRequest request) {
+    private void validateUniqueFields(RegisterRequest request, String phone) {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Korisničko ime već postoji");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email već postoji");
         }
-        if (userRepository.existsByPhone(request.getPhone())) {
+        if (userRepository.existsByPhone(phone)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Broj telefona već postoji");
         }
     }
