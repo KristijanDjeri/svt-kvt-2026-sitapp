@@ -1,0 +1,22 @@
+<header class="navbar">
+  <a routerLink="/chat" class="brand">SitApp</a>
+
+  <nav class="nav-links">
+    <a routerLink="/chat" routerLinkActive="active">Chat</a>
+    @if (isAdmin) {
+      <a routerLink="/admin" routerLinkActive="active">Admin</a>
+    }
+    <a routerLink="/profile" routerLinkActive="active">Profil</a>
+  </nav>
+
+  <div class="nav-actions">
+    @if (user) {
+      <span class="user-label">{{ user.firstName }} {{ user.lastName }}</span>
+    }
+    <button type="button" class="btn-logout" (click)="logout()">Odjava</button>
+  </div>
+</header>
+
+<main class="main-content">
+  <router-outlet />
+</main>
