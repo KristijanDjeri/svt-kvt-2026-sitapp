@@ -9,5 +9,21 @@ if ! command -v npm >/dev/null 2>&1; then
   fi
 fi
 
+if ! command -v npm >/dev/null 2>&1; then
+  echo "ERROR: npm nije pronađen. Pokreni: bash scripts/setup-dev.sh" >&2
+  exit 1
+fi
+
+if ss -tln 2>/dev/null | grep -q ':4200 '; then
+  echo "ERROR: Port 4200 je već zauzet. Zaustavi postojeći frontend proces:" >&2
+  echo "  fuser -k 4200/tcp" >&2
+  exit 1
+fi
+
 cd "$ROOT/frontend"
+if [ ! -d node_modules ]; then
+  echo "Instaliram frontend zavisnosti..."
+  npm install
+fi
+
 npm start
