@@ -1,0 +1,62 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <h1>Registracija</h1>
+    <p class="subtitle">Nalog mora da odobri administrator</p>
+
+    @if (successMessage) {
+      <div class="success-banner">{{ successMessage }}</div>
+      <p class="footer-link">
+        <a routerLink="/login">Idi na prijavu</a>
+      </p>
+    } @else {
+      @if (errorMessage) {
+        <div class="error-banner">{{ errorMessage }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <label>
+          Korisničko ime
+          <input type="text" formControlName="username" autocomplete="username" />
+        </label>
+
+        <label>
+          Lozinka
+          <input type="password" formControlName="password" autocomplete="new-password" />
+        </label>
+
+        <label>
+          Ime
+          <input type="text" formControlName="firstName" autocomplete="given-name" />
+        </label>
+
+        <label>
+          Prezime
+          <input type="text" formControlName="lastName" autocomplete="family-name" />
+        </label>
+
+        <label>
+          Email
+          <input type="email" formControlName="email" autocomplete="email" />
+        </label>
+
+        <label>
+          Telefon (opciono)
+          <input type="tel" formControlName="phone" autocomplete="tel" />
+        </label>
+
+        <label>
+          Profilna slika
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
+        </label>
+
+        <button type="submit" [disabled]="loading">
+          {{ loading ? 'Slanje...' : 'Registruj se' }}
+        </button>
+      </form>
+
+      <p class="footer-link">
+        Već imaš nalog? <a routerLink="/login">Prijavi se</a>
+      </p>
+    }
+  </div>
+</div>

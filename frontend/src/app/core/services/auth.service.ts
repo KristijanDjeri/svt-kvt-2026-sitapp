@@ -5,6 +5,8 @@ import { environment } from '../../../environments/environment';
 import { TOKEN_KEY, USER_KEY } from '../constants/storage-keys';
 import { LoginRequest } from '../models/login-request.model';
 import { LoginResponse } from '../models/login-response.model';
+import { RegisterRequest } from '../models/register-request.model';
+import { RegisterResponse } from '../models/register-response.model';
 import { User } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +22,24 @@ export class AuthService {
           localStorage.setItem(USER_KEY, JSON.stringify(response.user));
         })
       );
+  }
+
+  register(request: RegisterRequest, profilePicture: File): Observable<RegisterResponse> {
+    const formData = new FormData();
+    formData.append('username', request.username);
+    formData.append('password', request.password);
+    formData.append('firstName', request.firstName);
+    formData.append('lastName', request.lastName);
+    formData.append('email', request.email);
+    if (request.phone) {
+      formData.append('phone', request.phone);
+    }
+    formData.append('profilePicture', profilePicture);
+
+    return this.http.post<RegisterResponse>(
+      `${environment.apiUrl}/api/auth/register`,
+      formData
+    );
   }
 
   getToken(): string | null {
