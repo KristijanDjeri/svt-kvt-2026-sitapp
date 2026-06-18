@@ -1,0 +1,43 @@
+<div class="conversation">
+  <header class="conversation-header">
+    <h2>{{ title }}</h2>
+  </header>
+
+  @if (errorMessage) {
+    <div class="error-banner">{{ errorMessage }}</div>
+  }
+
+  <div class="messages" #messagesContainer>
+    @if (loading) {
+      <p class="status">Učitavanje poruka...</p>
+    } @else if (messages.length === 0) {
+      <p class="status">Nema poruka. Pošalji prvu.</p>
+    } @else {
+      @for (message of messages; track message.id) {
+        <div class="bubble-row" [class.mine]="isMine(message)">
+          <div class="bubble">
+            <p class="content">{{ message.content }}</p>
+            <div class="meta">
+              <span class="time">{{ message.createdAt | date: 'HH:mm' }}</span>
+              @if (isMine(message) && message.deliveryStatus) {
+                <span class="ticks">{{ statusLabel(message.deliveryStatus) }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <form class="composer" [formGroup]="form" (ngSubmit)="send()">
+    <input
+      type="text"
+      formControlName="content"
+      placeholder="Napiši poruku..."
+      autocomplete="off"
+    />
+    <button type="submit" [disabled]="sending">
+      {{ sending ? '...' : 'Pošalji' }}
+    </button>
+  </form>
+</div>

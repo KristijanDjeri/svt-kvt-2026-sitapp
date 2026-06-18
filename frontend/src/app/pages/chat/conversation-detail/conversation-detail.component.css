@@ -1,0 +1,121 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.conversation-header {
+  padding: 0.85rem 1rem;
+  background: #f0f2f5;
+  border-bottom: 1px solid #ddd;
+}
+
+.conversation-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.error-banner {
+  margin: 0.5rem 1rem 0;
+  padding: 0.5rem 0.75rem;
+  background: #fde8e8;
+  color: #b42318;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.status {
+  text-align: center;
+  color: #667;
+  font-size: 0.9rem;
+}
+
+.bubble-row {
+  display: flex;
+}
+
+.bubble-row.mine {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 70%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+}
+
+.bubble-row.mine .bubble {
+  background: #dcf8c6;
+}
+
+.content {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.time {
+  font-size: 0.7rem;
+  color: #667;
+}
+
+.ticks {
+  font-size: 0.75rem;
+  color: #34b7f1;
+}
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #f0f2f5;
+  border-top: 1px solid #ddd;
+}
+
+.composer input {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  font-size: 0.95rem;
+}
+
+.composer button {
+  padding: 0.6rem 1rem;
+  background: #128c7e;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.composer button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
