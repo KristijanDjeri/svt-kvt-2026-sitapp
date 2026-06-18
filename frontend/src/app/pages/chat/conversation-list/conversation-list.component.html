@@ -25,8 +25,12 @@
           class="conversation-item"
         >
           <div class="avatar">
-            @if (avatarUrl(conversation); as url) {
-              <img [src]="url" [alt]="title(conversation)" />
+            @if (avatarUrl(conversation); as filename) {
+              <app-profile-picture
+                [filename]="filename"
+                [alt]="title(conversation)"
+                [initials]="avatarInitials(conversation)"
+              />
             } @else {
               <span class="avatar-fallback">{{ avatarInitials(conversation) }}</span>
             }

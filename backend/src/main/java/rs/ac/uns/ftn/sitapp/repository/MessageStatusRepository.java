@@ -15,6 +15,15 @@ public interface MessageStatusRepository extends JpaRepository<MessageStatus, Lo
 
     List<MessageStatus> findByMessageIdIn(Collection<Long> messageIds);
 
+    @Query("""
+            SELECT ms.message.id, ms.status FROM MessageStatus ms
+            WHERE ms.message.id IN :messageIds
+            AND ms.user.id <> :senderId
+            """)
+    List<Object[]> findRecipientStatusesByMessageIds(
+            @Param("messageIds") Collection<Long> messageIds,
+            @Param("senderId") Long senderId);
+
     Optional<MessageStatus> findByMessageIdAndUserId(Long messageId, Long userId);
 
     @Query("""

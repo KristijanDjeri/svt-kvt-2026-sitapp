@@ -7,15 +7,15 @@ import { ConversationService } from '../../../core/services/conversation.service
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
-import { getProfilePictureUrl } from '../../../core/utils/profile-picture.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { UserSearchComponent } from '../user-search/user-search.component';
 import { UserSummary } from '../../../core/models/conversation.model';
+import { ProfilePictureComponent } from '../../../shared/profile-picture/profile-picture.component';
 
 @Component({
   selector: 'app-conversation-list',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, DatePipe, UserSearchComponent],
+  imports: [RouterLink, RouterLinkActive, DatePipe, UserSearchComponent, ProfilePictureComponent],
   templateUrl: './conversation-list.component.html',
   styleUrl: './conversation-list.component.css'
 })
@@ -84,7 +84,7 @@ export class ConversationListComponent implements OnInit, OnDestroy {
 
   avatarUrl(conversation: ConversationListItem): string | null {
     const other = this.otherParticipant(conversation);
-    return getProfilePictureUrl(other?.profilePicture);
+    return other?.profilePicture ?? null;
   }
 
   avatarInitials(conversation: ConversationListItem): string {

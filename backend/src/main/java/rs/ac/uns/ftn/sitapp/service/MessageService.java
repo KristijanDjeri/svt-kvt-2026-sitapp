@@ -65,7 +65,7 @@ public class MessageService {
         return messages.stream()
                 .map(message -> MessageResponse.from(
                         message,
-                        deliveryStatuses.get(message.getId())))
+                        resolveDeliveryStatus(message, currentUser.getId(), deliveryStatuses)))
                 .toList();
     }
 
@@ -95,7 +95,7 @@ public class MessageService {
         MessageStatus messageStatus = messageStatusRepository.findByMessageIdAndUserId(messageId, currentUser.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message status not found"));
 
-        if (request.getStatus().ordinal() <= messageStatus.getStatus().ordinal()) {
+        if (!isValidStatusTransition(messageStatus.getStatus(), request.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status transition");
         }
 
@@ -129,11 +129,34 @@ public class MessageService {
             return Map.of();
         }
 
-        return messageStatusRepository.findByMessageIdIn(sentMessageIds).stream()
+        return messageStatusRepository.findRecipientStatusesByMessageIds(sentMessageIds, currentUserId).stream()
                 .collect(Collectors.toMap(
-                        status -> status.getMessage().getId(),
-                        MessageStatus::getStatus,
+                        row -> (Long) row[0],
+                        row -> (DeliveryStatus) row[1],
                         (left, right) -> left.ordinal() >= right.ordinal() ? left : right));
+    }
+
+    private DeliveryStatus resolveDeliveryStatus(
+            Message message,
+            Long currentUserId,
+            Map<Long, DeliveryStatus> deliveryStatuses) {
+        if (!message.getSender().getId().equals(currentUserId)) {
+            return null;
+        }
+
+        return deliveryStatuses.getOrDefault(message.getId(), DeliveryStatus.SENT);
+    }
+
+    private boolean isValidStatusTransition(DeliveryStatus current, DeliveryStatus next) {
+        if (current == next) {
+            return false;
+        }
+
+        return switch (current) {
+            case SENT -> next == DeliveryStatus.DELIVERED || next == DeliveryStatus.READ;
+            case DELIVERED -> next == DeliveryStatus.READ;
+            case READ -> false;
+        };
     }
 
     private Conversation requireParticipantConversation(User currentUser, Long conversationId) {

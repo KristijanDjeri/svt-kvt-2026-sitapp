@@ -24,6 +24,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
+            JOIN FETCH m.conversation
             WHERE m.id IN (
                 SELECT MAX(m2.id) FROM Message m2
                 WHERE m2.conversation.id IN :conversationIds
