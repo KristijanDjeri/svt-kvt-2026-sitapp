@@ -23,6 +23,13 @@ export class AdminService {
     );
   }
 
+  rejectRegistration(id: number): Observable<AdminActionResponse> {
+    return this.http.post<AdminActionResponse>(
+      `${environment.apiUrl}/api/admin/registrations/${id}/reject`,
+      {}
+    );
+  }
+
   blockUser(userId: number, request: BlockUserRequest): Observable<AdminActionResponse> {
     return this.http.post<AdminActionResponse>(
       `${environment.apiUrl}/api/admin/users/${userId}/block`,

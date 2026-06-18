@@ -37,7 +37,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
                 OR LOWER(u.email) LIKE LOWER(CONCAT('%', :query, '%'))
             )
             AND (:hasPhoto = false OR u.profilePicture IS NOT NULL)
-            AND (:activeSince IS NULL OR u.lastActive >= :activeSince)
+            AND (:filterByActiveSince = false OR u.lastActive >= :activeSince)
             ORDER BY u.username
             """)
     List<User> searchUsers(
@@ -45,6 +45,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("query") String query,
             @Param("status") RegistrationStatus status,
             @Param("hasPhoto") boolean hasPhoto,
+            @Param("filterByActiveSince") boolean filterByActiveSince,
             @Param("activeSince") Instant activeSince);
 
 }

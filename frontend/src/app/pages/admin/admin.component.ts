@@ -19,7 +19,8 @@ export class AdminComponent implements OnInit {
 
   pending: PendingRegistration[] = [];
   loading = false;
-  approvingId: number | null = null;
+  actionId: number | null = null;
+  actionType: 'approve' | 'reject' | null = null;
   approvalError = '';
   approvalSuccess = '';
 
@@ -53,7 +54,8 @@ export class AdminComponent implements OnInit {
   }
 
   approve(id: number): void {
-    this.approvingId = id;
+    this.actionId = id;
+    this.actionType = 'approve';
     this.approvalError = '';
     this.approvalSuccess = '';
 
@@ -61,13 +63,48 @@ export class AdminComponent implements OnInit {
       next: (response) => {
         this.approvalSuccess = response.message;
         this.pending = this.pending.filter((r) => r.id !== id);
-        this.approvingId = null;
+        this.actionId = null;
+        this.actionType = null;
       },
       error: (err: HttpErrorResponse) => {
         this.approvalError = getApiErrorMessage(err, 'Odobravanje nije uspelo');
-        this.approvingId = null;
+        this.actionId = null;
+        this.actionType = null;
       }
     });
+  }
+
+  reject(id: number): void {
+    this.actionId = id;
+    this.actionType = 'reject';
+    this.approvalError = '';
+    this.approvalSuccess = '';
+
+    this.adminService.rejectRegistration(id).subscribe({
+      next: (response) => {
+        this.approvalSuccess = response.message;
+        this.pending = this.pending.filter((r) => r.id !== id);
+        this.actionId = null;
+        this.actionType = null;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.approvalError = getApiErrorMessage(err, 'Odbijanje nije uspelo');
+        this.actionId = null;
+        this.actionType = null;
+      }
+    });
+  }
+
+  isApproving(id: number): boolean {
+    return this.actionId === id && this.actionType === 'approve';
+  }
+
+  isRejecting(id: number): boolean {
+    return this.actionId === id && this.actionType === 'reject';
+  }
+
+  isRowBusy(id: number): boolean {
+    return this.actionId === id;
   }
 
   blockUser(): void {

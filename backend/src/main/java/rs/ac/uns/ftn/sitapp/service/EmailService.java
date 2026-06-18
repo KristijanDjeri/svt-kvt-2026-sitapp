@@ -41,4 +41,16 @@ public class EmailService {
         mailSender.send(message);
     }
 
+    public void sendRegistrationRejected(User user) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(user.getEmail());
+        message.setSubject("SitApp - Registration rejected");
+        message.setText(
+                "Hello " + user.getFirstName() + ",\n\n"
+                        + "Your SitApp registration request was rejected by an administrator.\n\n"
+                        + "If you believe this is a mistake, please contact support.");
+        mailSender.send(message);
+    }
+
 }

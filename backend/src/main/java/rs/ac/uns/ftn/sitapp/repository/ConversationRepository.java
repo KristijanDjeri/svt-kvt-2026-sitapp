@@ -20,7 +20,6 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
                 SELECT 1 FROM ConversationParticipant p
                 WHERE p.conversation = c AND p.user.id = :userId
             )
-            ORDER BY COALESCE(c.lastMessageAt, c.createdAt) DESC
             """)
     List<Conversation> findAllForUser(@Param("userId") Long userId);
 

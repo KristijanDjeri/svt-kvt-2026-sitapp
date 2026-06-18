@@ -43,13 +43,22 @@
                 <td>{{ registration.email }}</td>
                 <td>{{ registration.phone || '—' }}</td>
                 <td>{{ registration.createdAt | date: 'dd.MM.yyyy HH:mm' }}</td>
-                <td>
+                <td class="actions">
                   <button
                     type="button"
+                    class="btn-approve"
                     (click)="approve(registration.id)"
-                    [disabled]="approvingId === registration.id"
+                    [disabled]="isRowBusy(registration.id)"
                   >
-                    {{ approvingId === registration.id ? 'Odobravanje...' : 'Odobri' }}
+                    {{ isApproving(registration.id) ? 'Odobravanje...' : 'Odobri' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-reject"
+                    (click)="reject(registration.id)"
+                    [disabled]="isRowBusy(registration.id)"
+                  >
+                    {{ isRejecting(registration.id) ? 'Odbijanje...' : 'Odbij' }}
                   </button>
                 </td>
               </tr>

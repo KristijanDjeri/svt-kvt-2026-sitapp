@@ -44,4 +44,20 @@ public class AdminRegistrationService {
         return new AdminActionResponse("Registration approved");
     }
 
+    @Transactional
+    public AdminActionResponse rejectRegistration(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        if (user.getRegistrationStatus() != RegistrationStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Registration is not pending");
+        }
+
+        user.setRegistrationStatus(RegistrationStatus.REJECTED);
+        userRepository.save(user);
+        emailService.sendRegistrationRejected(user);
+
+        return new AdminActionResponse("Registration rejected");
+    }
+
 }

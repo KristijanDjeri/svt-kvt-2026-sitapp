@@ -30,4 +30,9 @@ public class AdminRegistrationController {
         return adminRegistrationService.approveRegistration(id);
     }
 
+    @PostMapping("/{id}/reject")
+    public AdminActionResponse rejectRegistration(@PathVariable Long id) {
+        return adminRegistrationService.rejectRegistration(id);
+    }
+
 }

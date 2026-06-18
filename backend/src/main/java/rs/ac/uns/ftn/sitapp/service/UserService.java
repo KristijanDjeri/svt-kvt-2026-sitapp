@@ -33,13 +33,16 @@ public class UserService {
         }
 
         boolean requirePhoto = Boolean.TRUE.equals(hasPhoto);
+        boolean filterByActiveSince = activeSince != null;
+        Instant activeSinceValue = activeSince != null ? activeSince : Instant.EPOCH;
 
         return userRepository.searchUsers(
                         currentUser.getId(),
                         query.trim(),
                         RegistrationStatus.APPROVED,
                         requirePhoto,
-                        activeSince)
+                        filterByActiveSince,
+                        activeSinceValue)
                 .stream()
                 .map(UserSearchResponse::from)
                 .toList();

@@ -1,5 +1,6 @@
 package rs.ac.uns.ftn.sitapp.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -35,7 +36,13 @@ public class ConversationService {
 
     @Transactional(readOnly = true)
     public List<ConversationListItemResponse> listConversations(User currentUser) {
-        List<Conversation> conversations = conversationRepository.findAllForUser(currentUser.getId());
+        List<Conversation> conversations = conversationRepository.findAllForUser(currentUser.getId()).stream()
+                .sorted(Comparator.comparing(
+                        (Conversation conversation) -> conversation.getLastMessageAt() != null
+                                ? conversation.getLastMessageAt()
+                                : conversation.getCreatedAt())
+                        .reversed())
+                .toList();
 
         if (conversations.isEmpty()) {
             return List.of();
