@@ -83,7 +83,21 @@ Dev admin nalog (kreira se pri prvom pokretanju):
 
 ### 3. Frontend
 
-*(Uskoro — kasnije faze)*
+Potreban je **Node.js 18+**.
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+| Aplikacija | URL |
+|------------|-----|
+| Angular UI | http://localhost:4200 |
+
+**Sign in** (dev admin): `admin` / `admin123`
+
+Tok za testiranje: registracija → admin odobri (MailHog) → sign in → chat (pretraga, poruke, polling) → profil (promena lozinke).
 
 ## Dokumentacija
 

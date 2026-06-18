@@ -17,7 +17,7 @@ import { ConversationService } from '../../../core/services/conversation.service
 import { MessageService } from '../../../core/services/message.service';
 import { Message, DeliveryStatus } from '../../../core/models/message.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
-import { ApiErrorResponse } from '../../../core/models/api-error.model';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-conversation-detail',
@@ -113,8 +113,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         this.startPolling();
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Učitavanje poruka nije uspelo';
+        this.errorMessage = getApiErrorMessage(err, 'Učitavanje poruka nije uspelo');
         this.loading = false;
       }
     });
@@ -197,8 +196,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         this.shouldScroll = true;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Slanje poruke nije uspelo';
+        this.errorMessage = getApiErrorMessage(err, 'Slanje poruke nije uspelo');
         this.sending = false;
       }
     });

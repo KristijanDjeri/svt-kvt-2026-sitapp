@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { ApiErrorResponse } from '../../core/models/api-error.model';
+import { getApiErrorMessage } from '../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-login',
@@ -39,8 +39,7 @@ export class LoginComponent {
         this.router.navigate(['/chat']);
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Prijava nije uspela';
+        this.errorMessage = getApiErrorMessage(err, 'Sign in failed');
         this.loading = false;
       },
       complete: () => {

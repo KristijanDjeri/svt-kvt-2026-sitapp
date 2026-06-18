@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { ApiErrorResponse } from '../../core/models/api-error.model';
+import { getApiErrorMessage } from '../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-register',
@@ -59,8 +59,7 @@ export class RegisterComponent {
         this.profilePicture = null;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Registracija nije uspela';
+        this.errorMessage = getApiErrorMessage(err, 'Registracija nije uspela');
         this.loading = false;
       },
       complete: () => {

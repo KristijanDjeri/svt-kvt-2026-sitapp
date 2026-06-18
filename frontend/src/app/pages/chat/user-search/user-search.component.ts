@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { UserService } from '../../../core/services/user.service';
 import { UserSummary } from '../../../core/models/conversation.model';
-import { ApiErrorResponse } from '../../../core/models/api-error.model';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-user-search',
@@ -53,8 +53,7 @@ export class UserSearchComponent {
         this.searching = false;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Pretraga nije uspela';
+        this.errorMessage = getApiErrorMessage(err, 'Pretraga nije uspela');
         this.searching = false;
       }
     });
@@ -74,8 +73,7 @@ export class UserSearchComponent {
         this.startingId = null;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Pokretanje razgovora nije uspelo';
+        this.errorMessage = getApiErrorMessage(err, 'Pokretanje razgovora nije uspelo');
         this.startingId = null;
       }
     });

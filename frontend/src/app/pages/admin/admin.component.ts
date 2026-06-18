@@ -4,7 +4,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminService } from '../../core/services/admin.service';
 import { PendingRegistration } from '../../core/models/pending-registration.model';
-import { ApiErrorResponse } from '../../core/models/api-error.model';
+import { getApiErrorMessage } from '../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-admin',
@@ -46,8 +46,7 @@ export class AdminComponent implements OnInit {
         this.loading = false;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.approvalError = apiError?.message ?? 'Učitavanje registracija nije uspelo';
+        this.approvalError = getApiErrorMessage(err, 'Učitavanje registracija nije uspelo');
         this.loading = false;
       }
     });
@@ -65,8 +64,7 @@ export class AdminComponent implements OnInit {
         this.approvingId = null;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.approvalError = apiError?.message ?? 'Odobravanje nije uspelo';
+        this.approvalError = getApiErrorMessage(err, 'Odobravanje nije uspelo');
         this.approvingId = null;
       }
     });
@@ -90,8 +88,7 @@ export class AdminComponent implements OnInit {
         this.blocking = false;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.blockError = apiError?.message ?? 'Blokiranje nije uspelo';
+        this.blockError = getApiErrorMessage(err, 'Blokiranje nije uspelo');
         this.blocking = false;
       }
     });

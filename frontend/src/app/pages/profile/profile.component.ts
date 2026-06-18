@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
-import { ApiErrorResponse } from '../../core/models/api-error.model';
+import { getApiErrorMessage } from '../../core/utils/api-error.utils';
 
 @Component({
   selector: 'app-profile',
@@ -56,8 +56,7 @@ export class ProfileComponent {
         this.loading = false;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Promena lozinke nije uspela';
+        this.errorMessage = getApiErrorMessage(err, 'Promena lozinke nije uspela');
         this.loading = false;
       }
     });

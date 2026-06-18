@@ -1,12 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
-import { ApiErrorResponse } from '../../../core/models/api-error.model';
+import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { UserSearchComponent } from '../user-search/user-search.component';
 
 @Component({
@@ -16,15 +17,20 @@ import { UserSearchComponent } from '../user-search/user-search.component';
   templateUrl: './conversation-list.component.html',
   styleUrl: './conversation-list.component.css'
 })
-export class ConversationListComponent implements OnInit {
+export class ConversationListComponent implements OnInit, OnDestroy {
   private readonly conversationService = inject(ConversationService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  private routerSub?: Subscription;
+  private refreshIntervalId?: ReturnType<typeof setInterval>;
 
   conversations: ConversationListItem[] = [];
   loading = false;
   errorMessage = '';
   showSearch = false;
+
+  private readonly refreshIntervalMs = 5000;
 
   get currentUserId(): number {
     return this.auth.getUser()?.id ?? 0;
@@ -32,11 +38,29 @@ export class ConversationListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadConversations();
+
+    this.routerSub = this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => this.loadConversations(true));
+
+    this.refreshIntervalId = setInterval(
+      () => this.loadConversations(true),
+      this.refreshIntervalMs
+    );
   }
 
-  loadConversations(): void {
-    this.loading = true;
-    this.errorMessage = '';
+  ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
+    if (this.refreshIntervalId !== undefined) {
+      clearInterval(this.refreshIntervalId);
+    }
+  }
+
+  loadConversations(silent = false): void {
+    if (!silent) {
+      this.loading = true;
+      this.errorMessage = '';
+    }
 
     this.conversationService.listConversations().subscribe({
       next: (conversations) => {
@@ -44,8 +68,9 @@ export class ConversationListComponent implements OnInit {
         this.loading = false;
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiErrorResponse | null;
-        this.errorMessage = apiError?.message ?? 'Učitavanje razgovora nije uspelo';
+        if (!silent) {
+          this.errorMessage = getApiErrorMessage(err, 'Učitavanje razgovora nije uspelo');
+        }
         this.loading = false;
       }
     });
@@ -57,7 +82,7 @@ export class ConversationListComponent implements OnInit {
 
   onConversationStarted(conversationId: number): void {
     this.showSearch = false;
-    this.loadConversations();
+    this.loadConversations(true);
     this.router.navigate(['/chat', conversationId]);
   }
 }
