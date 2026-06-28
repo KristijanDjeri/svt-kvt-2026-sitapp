@@ -1,0 +1,63 @@
+.profile-view-page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #128c7e;
+  text-decoration: none;
+}
+
+.profile-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.avatar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.username {
+  color: #667;
+  margin: 0 0 1rem;
+}
+
+.about-section {
+  text-align: left;
+  margin-top: 1rem;
+}
+
+.about-section h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.empty-about {
+  color: #667;
+  font-size: 0.9rem;
+}
+
+.edit-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #128c7e;
+}
+
+.error-banner {
+  padding: 0.75rem;
+  background: #fde8e8;
+  color: #b42318;
+  border-radius: 4px;
+}
+
+.status {
+  color: #667;
+}

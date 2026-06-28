@@ -138,6 +138,17 @@
             </div>
           </div>
           <div class="bubble-actions">
+            @if (isMine(message)) {
+              <button
+                type="button"
+                class="action-btn"
+                [disabled]="deleteUpdating.has(message.id)"
+                (click)="deleteMessage(message)"
+                title="Obriši poruku"
+              >
+                🗑
+              </button>
+            }
             <button type="button" class="action-btn" (click)="startReply(message)" title="Odgovori">
               ↩
             </button>

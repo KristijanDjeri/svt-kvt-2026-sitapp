@@ -7,6 +7,7 @@ import { AdminService } from '../../core/services/admin.service';
 import { UserService } from '../../core/services/user.service';
 import { PendingRegistration } from '../../core/models/pending-registration.model';
 import { UserSummary } from '../../core/models/conversation.model';
+import { BlockedUser } from '../../core/models/user-public-profile.model';
 import { getApiErrorMessage } from '../../core/utils/api-error.utils';
 import { AdminAnalyticsComponent } from './admin-analytics/admin-analytics.component';
 
@@ -25,11 +26,14 @@ export class AdminComponent implements OnInit {
 
   pending: PendingRegistration[] = [];
   users: UserSummary[] = [];
+  blockedUsers: BlockedUser[] = [];
   userSearchResults: UserSummary[] = [];
   showUserSuggestions = false;
 
   loading = false;
   usersLoading = false;
+  blockedLoading = false;
+  unblockingId: number | null = null;
   actionId: number | null = null;
   actionType: 'approve' | 'reject' | null = null;
   approvalError = '';
@@ -48,6 +52,7 @@ export class AdminComponent implements OnInit {
   ngOnInit(): void {
     this.loadPending();
     this.loadUsers();
+    this.loadBlockedUsers();
     this.setupUserSearch();
   }
 
@@ -100,6 +105,43 @@ export class AdminComponent implements OnInit {
       },
       error: () => {
         this.usersLoading = false;
+      }
+    });
+  }
+
+  loadBlockedUsers(): void {
+    this.blockedLoading = true;
+
+    this.adminService.getBlockedUsers().subscribe({
+      next: (users) => {
+        this.blockedUsers = users;
+        this.blockedLoading = false;
+      },
+      error: () => {
+        this.blockedLoading = false;
+      }
+    });
+  }
+
+  unblockUser(userId: number): void {
+    if (this.unblockingId !== null) {
+      return;
+    }
+
+    this.unblockingId = userId;
+    this.blockError = '';
+    this.blockSuccess = '';
+
+    this.adminService.unblockUser(userId).subscribe({
+      next: (response) => {
+        this.blockSuccess = response.message;
+        this.unblockingId = null;
+        this.loadBlockedUsers();
+        this.loadUsers();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.blockError = getApiErrorMessage(err, 'Uklanjanje blokade nije uspelo');
+        this.unblockingId = null;
       }
     });
   }
@@ -195,6 +237,7 @@ export class AdminComponent implements OnInit {
         this.selectedUserId = null;
         this.blocking = false;
         this.loadUsers();
+        this.loadBlockedUsers();
       },
       error: (err: HttpErrorResponse) => {
         this.blockError = getApiErrorMessage(err, 'Blokiranje nije uspelo');

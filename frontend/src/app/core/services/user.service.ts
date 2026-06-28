@@ -6,6 +6,7 @@ import { AdminActionResponse } from '../models/admin-action.model';
 import { ChangePasswordRequest } from '../models/change-password-request.model';
 import { UserSummary } from '../models/conversation.model';
 import { UpdateProfileRequest, UserProfile } from '../models/user-profile.model';
+import { UserPublicProfile, UserSearchOptions } from '../models/user-public-profile.model';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -30,9 +31,20 @@ export class UserService {
     return this.http.patch<UserProfile>(`${environment.apiUrl}/api/users/me`, formData);
   }
 
-  searchUsers(query: string): Observable<UserSummary[]> {
-    const params = new HttpParams().set('q', query);
+  searchUsers(query: string, options: UserSearchOptions = {}): Observable<UserSummary[]> {
+    let params = new HttpParams().set('q', query);
+    if (options.hasPhoto) {
+      params = params.set('hasPhoto', 'true');
+    }
+    if (options.activeSince) {
+      params = params.set('activeSince', options.activeSince);
+    }
+
     return this.http.get<UserSummary[]>(`${environment.apiUrl}/api/users/search`, { params });
+  }
+
+  getPublicProfile(userId: number): Observable<UserPublicProfile> {
+    return this.http.get<UserPublicProfile>(`${environment.apiUrl}/api/users/${userId}/profile`);
   }
 
   changePassword(request: ChangePasswordRequest): Observable<AdminActionResponse> {

@@ -27,6 +27,8 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
 
     private static final Pattern CONVERSATION_TOPIC_PATTERN =
             Pattern.compile("^/topic/conversation/(\\d+)$");
+    private static final Pattern USER_CONVERSATIONS_TOPIC_PATTERN =
+            Pattern.compile("^/topic/user/(\\d+)/conversations$");
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
@@ -88,15 +90,22 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
         }
 
         Matcher matcher = CONVERSATION_TOPIC_PATTERN.matcher(destination);
-        if (!matcher.matches()) {
+        if (matcher.matches()) {
+            Long conversationId = Long.parseLong(matcher.group(1));
+            if (!conversationParticipantRepository.existsByConversationIdAndUserId(
+                    conversationId,
+                    userDetails.getUser().getId())) {
+                throw new IllegalArgumentException("Forbidden conversation subscription");
+            }
             return;
         }
 
-        Long conversationId = Long.parseLong(matcher.group(1));
-        if (!conversationParticipantRepository.existsByConversationIdAndUserId(
-                conversationId,
-                userDetails.getUser().getId())) {
-            throw new IllegalArgumentException("Forbidden conversation subscription");
+        Matcher userMatcher = USER_CONVERSATIONS_TOPIC_PATTERN.matcher(destination);
+        if (userMatcher.matches()) {
+            Long userId = Long.parseLong(userMatcher.group(1));
+            if (!userId.equals(userDetails.getUser().getId())) {
+                throw new IllegalArgumentException("Forbidden user subscription");
+            }
         }
     }
 

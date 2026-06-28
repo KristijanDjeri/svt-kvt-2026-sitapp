@@ -123,6 +123,7 @@ npm start
 | `/chat/:conversationId` | Razgovor (poruke, reply, forward, reakcije, glas, grupe) |
 | `/starred` | Sačuvane poruke |
 | `/profile` | Uređivanje profila (K8) |
+| `/users/:userId` | Javni profil korisnika — about vidljiv drugima (K8) |
 | `/admin` | Admin panel (A1, A2, A3) |
 | `/invite/:token` | Pridruživanje grupi preko linka (G3) |
 
@@ -134,7 +135,11 @@ npm start
 | POST/PATCH/DELETE | `/api/groups/...` | Grupe, članovi, invite (K7, G1–G3) |
 | GET/POST | `/api/invites/{token}` | Pozivni linkovi (G3) |
 | POST | `/api/conversations/{id}/messages/voice` | Glasovna poruka (K10) |
+| DELETE | `/api/conversations/{id}/messages/{messageId}` | Brisanje poruke + audio (K10) |
 | GET | `/api/admin/analytics` | Analitika (A3) |
+| GET | `/api/admin/users/blocked` | Blokirani korisnici (A2) |
+| POST | `/api/admin/users/{id}/unblock` | Uklanjanje blokade (A2) |
+| GET | `/api/users/{userId}/profile` | Javni profil (K8) |
 
 Kompletan spisak i Bruno requesti: [`bruno/SitApp/README.md`](bruno/SitApp/README.md).
 

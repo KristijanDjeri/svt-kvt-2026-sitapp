@@ -68,6 +68,15 @@ public class MessageController {
                 replyToId);
     }
 
+    @DeleteMapping("/{messageId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMessage(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long conversationId,
+            @PathVariable Long messageId) {
+        messageService.deleteMessage(userDetails.getUser(), conversationId, messageId);
+    }
+
     @PatchMapping("/{messageId}/status")
     public MessageResponse updateMessageStatus(
             @AuthenticationPrincipal CustomUserDetails userDetails,

@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,6 +22,7 @@ import rs.ac.uns.ftn.sitapp.dto.AdminActionResponse;
 import rs.ac.uns.ftn.sitapp.dto.ChangePasswordRequest;
 import rs.ac.uns.ftn.sitapp.dto.UpdateProfileRequest;
 import rs.ac.uns.ftn.sitapp.dto.UserProfileResponse;
+import rs.ac.uns.ftn.sitapp.dto.UserPublicProfileResponse;
 import rs.ac.uns.ftn.sitapp.dto.UserSearchResponse;
 import rs.ac.uns.ftn.sitapp.security.CustomUserDetails;
 import rs.ac.uns.ftn.sitapp.service.UserService;
@@ -44,6 +46,13 @@ public class UserController {
     @GetMapping("/me")
     public UserProfileResponse getProfile(@AuthenticationPrincipal CustomUserDetails userDetails) {
         return userService.getProfile(userDetails.getUser());
+    }
+
+    @GetMapping("/{userId}/profile")
+    public UserPublicProfileResponse getPublicProfile(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long userId) {
+        return userService.getPublicProfile(userDetails.getUser(), userId);
     }
 
     @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

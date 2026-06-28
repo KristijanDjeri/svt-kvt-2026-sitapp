@@ -1,4 +1,4 @@
-CREATE TABLE message_reactions (
+CREATE TABLE IF NOT EXISTS message_reactions (
     id BIGSERIAL PRIMARY KEY,
     message_id BIGINT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6,4 +6,4 @@ CREATE TABLE message_reactions (
     CONSTRAINT message_reactions_unique UNIQUE (message_id, user_id, emoji)
 );
 
-CREATE INDEX idx_message_reactions_message_id ON message_reactions(message_id);
+CREATE INDEX IF NOT EXISTS idx_message_reactions_message_id ON message_reactions(message_id);

@@ -146,5 +146,50 @@
     </form>
   </section>
 
+  <section class="section">
+    <h2>Blokirani korisnici (A2)</h2>
+
+    @if (blockedLoading) {
+      <p class="status">Učitavanje blokiranih korisnika...</p>
+    } @else if (blockedUsers.length === 0) {
+      <p class="status">Nema blokiranih korisnika.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Korisnik</th>
+              <th>Razlog</th>
+              <th>Datum blokade</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of blockedUsers; track user.id) {
+              <tr>
+                <td>
+                  <strong>{{ user.username }}</strong>
+                  <div class="sub">{{ user.firstName }} {{ user.lastName }}</div>
+                </td>
+                <td>{{ user.blockReason }}</td>
+                <td>{{ user.blockDate | date: 'dd.MM.yyyy HH:mm' }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn-approve"
+                    (click)="unblockUser(user.id)"
+                    [disabled]="unblockingId === user.id"
+                  >
+                    {{ unblockingId === user.id ? 'Uklanjam...' : 'Ukloni blokadu' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
   <app-admin-analytics />
 </div>

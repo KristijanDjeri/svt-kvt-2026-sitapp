@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter, Subscription } from 'rxjs';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { RealtimeService } from '../../../core/services/realtime.service';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle, getGroupInitials } from '../../../core/utils/conversation.utils';
 import { messagePreviewText } from '../../../core/utils/message.utils';
@@ -34,9 +35,9 @@ export class ConversationListComponent implements OnInit, OnDestroy {
   private readonly conversationService = inject(ConversationService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly realtime = inject(RealtimeService);
 
   private routerSub?: Subscription;
-  private refreshIntervalId?: ReturnType<typeof setInterval>;
 
   conversations: ConversationListItem[] = [];
   loading = false;
@@ -44,30 +45,26 @@ export class ConversationListComponent implements OnInit, OnDestroy {
   showSearch = false;
   showCreateGroup = false;
 
-  private readonly refreshIntervalMs = 5000;
-
   get currentUserId(): number {
     return this.auth.getUser()?.id ?? 0;
   }
 
   ngOnInit(): void {
     this.loadConversations();
+    this.realtime.subscribeToUserConversations((event) => {
+      if (event.eventType === 'CONVERSATION_UPDATED') {
+        this.loadConversations(true);
+      }
+    });
 
     this.routerSub = this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => this.loadConversations(true));
-
-    this.refreshIntervalId = setInterval(
-      () => this.loadConversations(true),
-      this.refreshIntervalMs
-    );
   }
 
   ngOnDestroy(): void {
     this.routerSub?.unsubscribe();
-    if (this.refreshIntervalId !== undefined) {
-      clearInterval(this.refreshIntervalId);
-    }
+    this.realtime.unsubscribeFromUserConversations();
   }
 
   loadConversations(silent = false): void {

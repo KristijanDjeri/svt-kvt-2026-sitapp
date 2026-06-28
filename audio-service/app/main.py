@@ -87,3 +87,13 @@ def remove_audio(
     require_internal_secret(x_internal_secret)
     delete_audio(file_id)
     return Response(status_code=204)
+
+
+@app.get("/api/audio/{file_id}/internal")
+def download_audio_internal(
+    file_id: str,
+    x_internal_secret: str | None = Header(default=None),
+) -> FileResponse:
+    require_internal_secret(x_internal_secret)
+    path = audio_path(file_id)
+    return FileResponse(path, media_type="audio/webm", filename=f"{file_id}.webm")

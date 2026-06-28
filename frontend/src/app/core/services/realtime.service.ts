@@ -1,7 +1,9 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Client, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { environment } from '../../../environments/environment';
+import { RealtimeEvent } from '../models/realtime.model';
 import { Message } from '../models/message.model';
 import { AuthService } from './auth.service';
 
@@ -11,11 +13,12 @@ export class RealtimeService {
 
   private client: Client | null = null;
   private connectPromise: Promise<void> | null = null;
-  private readonly subscriptions = new Map<number, StompSubscription>();
+  private readonly conversationSubscriptions = new Map<number, StompSubscription>();
+  private userConversationsSubscription: StompSubscription | null = null;
 
   subscribeToConversation(
     conversationId: number,
-    handler: (message: Message) => void
+    handler: (event: RealtimeEvent) => void
   ): void {
     void this.ensureConnected().then(() => {
       this.unsubscribeFromConversation(conversationId);
@@ -23,25 +26,49 @@ export class RealtimeService {
       const subscription = this.client!.subscribe(
         `/topic/conversation/${conversationId}`,
         (frame) => {
-          handler(JSON.parse(frame.body) as Message);
+          handler(JSON.parse(frame.body) as RealtimeEvent);
         }
       );
 
-      this.subscriptions.set(conversationId, subscription);
+      this.conversationSubscriptions.set(conversationId, subscription);
     });
   }
 
+  subscribeToUserConversations(handler: (event: RealtimeEvent) => void): void {
+    const userId = this.auth.getUser()?.id;
+    if (!userId) {
+      return;
+    }
+
+    void this.ensureConnected().then(() => {
+      this.userConversationsSubscription?.unsubscribe();
+
+      this.userConversationsSubscription = this.client!.subscribe(
+        `/topic/user/${userId}/conversations`,
+        (frame) => {
+          handler(JSON.parse(frame.body) as RealtimeEvent);
+        }
+      );
+    });
+  }
+
+  unsubscribeFromUserConversations(): void {
+    this.userConversationsSubscription?.unsubscribe();
+    this.userConversationsSubscription = null;
+  }
+
   unsubscribeFromConversation(conversationId: number): void {
-    const subscription = this.subscriptions.get(conversationId);
+    const subscription = this.conversationSubscriptions.get(conversationId);
     subscription?.unsubscribe();
-    this.subscriptions.delete(conversationId);
+    this.conversationSubscriptions.delete(conversationId);
   }
 
   disconnect(): void {
-    for (const subscription of this.subscriptions.values()) {
+    for (const subscription of this.conversationSubscriptions.values()) {
       subscription.unsubscribe();
     }
-    this.subscriptions.clear();
+    this.conversationSubscriptions.clear();
+    this.unsubscribeFromUserConversations();
     this.connectPromise = null;
     void this.client?.deactivate();
     this.client = null;
@@ -82,3 +109,6 @@ export class RealtimeService {
     return this.connectPromise;
   }
 }
+
+// Keep Message import used for typing in RealtimeEvent consumers
+export type { Message };

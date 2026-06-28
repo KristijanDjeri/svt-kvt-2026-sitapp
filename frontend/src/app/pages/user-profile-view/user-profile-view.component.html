@@ -1,0 +1,35 @@
+<div class="profile-view-page">
+  <a routerLink="/chat" class="back-link">← Nazad na razgovore</a>
+
+  @if (loading) {
+    <p class="status">Učitavanje profila...</p>
+  } @else if (errorMessage) {
+    <div class="error-banner">{{ errorMessage }}</div>
+  } @else if (profile) {
+    <article class="profile-card">
+      <div class="avatar">
+        <app-profile-picture
+          [filename]="profile.profilePicture"
+          [initials]="avatarInitials()"
+          [alt]="profile.firstName + ' ' + profile.lastName"
+        />
+      </div>
+
+      <h1>{{ profile.firstName }} {{ profile.lastName }}</h1>
+      <p class="username">{{ '@' + profile.username }}</p>
+
+      @if (profile.about) {
+        <section class="about-section">
+          <h2>O korisniku</h2>
+          <p>{{ profile.about }}</p>
+        </section>
+      } @else {
+        <p class="empty-about">Korisnik nije postavio biografiju.</p>
+      }
+
+      @if (isOwnProfile) {
+        <a routerLink="/profile" class="edit-link">Uredi svoj profil</a>
+      }
+    </article>
+  }
+</div>

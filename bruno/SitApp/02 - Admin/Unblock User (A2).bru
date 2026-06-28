@@ -1,0 +1,23 @@
+meta {
+  name: Unblock User (A2)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users/{{participantId}}/unblock
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## A2 — Uklanjanje blokade korisnika
+}

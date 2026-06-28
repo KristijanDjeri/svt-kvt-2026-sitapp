@@ -1,0 +1,23 @@
+meta {
+  name: Get Blocked Users (A2)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/admin/users/blocked
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## A2 — Lista blokiranih korisnika sa razlogom i datumom
+}

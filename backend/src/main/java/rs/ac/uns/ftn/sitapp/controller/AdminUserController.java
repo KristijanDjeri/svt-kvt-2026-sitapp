@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import rs.ac.uns.ftn.sitapp.dto.AdminActionResponse;
 import rs.ac.uns.ftn.sitapp.dto.BlockUserRequest;
+import rs.ac.uns.ftn.sitapp.dto.BlockedUserResponse;
 import rs.ac.uns.ftn.sitapp.dto.UserSearchResponse;
 import rs.ac.uns.ftn.sitapp.security.CustomUserDetails;
 import rs.ac.uns.ftn.sitapp.service.AdminUserService;
@@ -30,12 +31,24 @@ public class AdminUserController {
         return adminUserService.listApprovedUsers();
     }
 
+    @GetMapping("/blocked")
+    public List<BlockedUserResponse> listBlockedUsers() {
+        return adminUserService.listBlockedUsers();
+    }
+
     @PostMapping("/{id}/block")
     public AdminActionResponse blockUser(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long id,
             @Valid @RequestBody BlockUserRequest request) {
         return adminUserService.blockUser(userDetails.getUser(), id, request);
+    }
+
+    @PostMapping("/{id}/unblock")
+    public AdminActionResponse unblockUser(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long id) {
+        return adminUserService.unblockUser(userDetails.getUser(), id);
     }
 
 }

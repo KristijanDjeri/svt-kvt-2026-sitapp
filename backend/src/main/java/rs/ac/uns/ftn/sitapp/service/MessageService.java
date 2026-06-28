@@ -52,6 +52,7 @@ public class MessageService {
     private final UserRepository userRepository;
     private final WebSocketMessageBroadcaster webSocketMessageBroadcaster;
     private final AudioServiceClient audioServiceClient;
+    private final UserActivityService userActivityService;
 
     @Transactional
     public MessageResponse sendMessage(User currentUser, Long conversationId, SendMessageRequest request) {
@@ -63,6 +64,10 @@ public class MessageService {
         Message replyTo = resolveReplyTarget(conversationId, request.getReplyToId());
         Message forwardedFrom = resolveForwardSource(currentUser, request.getForwardedFromId());
 
+        if (forwardedFrom != null && forwardedFrom.getType() == MessageType.VOICE) {
+            return forwardVoiceMessage(currentUser, conversation, forwardedFrom, replyTo);
+        }
+
         Message message = Message.builder()
                 .conversation(conversation)
                 .sender(currentUser)
@@ -72,17 +77,34 @@ public class MessageService {
                 .forwardedFrom(forwardedFrom)
                 .build();
 
-        Message saved = messageRepository.save(message);
-        createInitialStatuses(saved, conversationId, currentUser.getId());
+        return persistAndBroadcastMessage(conversation, message, currentUser.getId());
+    }
 
-        conversation.setLastMessageAt(saved.getCreatedAt());
-        conversationRepository.save(conversation);
+    @Transactional
+    public void deleteMessage(User currentUser, Long conversationId, Long messageId) {
+        requireParticipantConversation(currentUser, conversationId);
+        Message message = requireMessageInConversation(conversationId, messageId);
 
-        webSocketMessageBroadcaster.broadcast(
-                conversationId,
-                MessageResponse.from(saved, DeliveryStatus.SENT));
+        if (message.getType() == MessageType.SYSTEM) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "System messages cannot be deleted");
+        }
 
-        return MessageResponse.from(saved, DeliveryStatus.SENT);
+        if (!message.getSender().getId().equals(currentUser.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the sender can delete this message");
+        }
+
+        if (message.getType() == MessageType.VOICE && message.getAudioFileId() != null) {
+            audioServiceClient.deleteAudio(message.getAudioFileId());
+        }
+
+        Long deletedMessageId = message.getId();
+        messageRepository.delete(message);
+        updateConversationLastMessage(conversationId);
+
+        List<Long> participantIds = conversationParticipantRepository.findAllParticipantIds(conversationId);
+        webSocketMessageBroadcaster.broadcastMessageDeleted(conversationId, deletedMessageId);
+        webSocketMessageBroadcaster.notifyConversationListUpdated(participantIds, conversationId);
+        userActivityService.markActive(currentUser.getId());
     }
 
     @Transactional
@@ -118,17 +140,7 @@ public class MessageService {
                         : durationSeconds)
                 .build();
 
-        Message saved = messageRepository.save(message);
-        createInitialStatuses(saved, conversationId, currentUser.getId());
-
-        conversation.setLastMessageAt(saved.getCreatedAt());
-        conversationRepository.save(conversation);
-
-        webSocketMessageBroadcaster.broadcast(
-                conversationId,
-                MessageResponse.from(saved, DeliveryStatus.SENT));
-
-        return MessageResponse.from(saved, DeliveryStatus.SENT);
+        return persistAndBroadcastMessage(conversation, message, currentUser.getId());
     }
 
     @Transactional(readOnly = true)
@@ -138,6 +150,7 @@ public class MessageService {
             Long afterId,
             String query) {
         requireParticipantConversation(currentUser, conversationId);
+        userActivityService.markActive(currentUser.getId());
 
         List<Message> messages;
         if (query != null && !query.trim().isEmpty()) {
@@ -177,7 +190,7 @@ public class MessageService {
         messageReactionRepository.save(reaction);
 
         MessageResponse response = buildMessageResponse(message, currentUser.getId());
-        webSocketMessageBroadcaster.broadcast(conversationId, buildMessageResponse(message, message.getSender().getId()));
+        webSocketMessageBroadcaster.broadcastMessage(conversationId, buildMessageResponse(message, message.getSender().getId()));
 
         return response;
     }
@@ -199,7 +212,7 @@ public class MessageService {
         messageReactionRepository.delete(reaction);
 
         MessageResponse response = buildMessageResponse(message, currentUser.getId());
-        webSocketMessageBroadcaster.broadcast(conversationId, buildMessageResponse(message, message.getSender().getId()));
+        webSocketMessageBroadcaster.broadcastMessage(conversationId, buildMessageResponse(message, message.getSender().getId()));
 
         return response;
     }
@@ -238,7 +251,7 @@ public class MessageService {
         messageStatusRepository.save(messageStatus);
 
         MessageResponse response = buildMessageResponse(message, currentUser.getId());
-        webSocketMessageBroadcaster.broadcast(conversationId, buildMessageResponse(message, message.getSender().getId()));
+        webSocketMessageBroadcaster.broadcastMessage(conversationId, buildMessageResponse(message, message.getSender().getId()));
 
         return response;
     }
@@ -258,9 +271,77 @@ public class MessageService {
         conversation.setLastMessageAt(saved.getCreatedAt());
         conversationRepository.save(conversation);
 
-        webSocketMessageBroadcaster.broadcast(
+        webSocketMessageBroadcaster.broadcastMessage(
                 conversation.getId(),
                 toMessageResponse(saved, actor.getId()));
+        webSocketMessageBroadcaster.notifyConversationListUpdated(
+                conversationParticipantRepository.findAllParticipantIds(conversation.getId()),
+                conversation.getId());
+    }
+
+    private MessageResponse forwardVoiceMessage(
+            User currentUser,
+            Conversation conversation,
+            Message forwardedFrom,
+            Message replyTo) {
+        if (forwardedFrom.getAudioFileId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Voice message is missing audio data");
+        }
+
+        int durationSeconds = forwardedFrom.getAudioDurationSeconds() != null
+                ? forwardedFrom.getAudioDurationSeconds()
+                : MIN_VOICE_DURATION_SECONDS;
+        List<Long> participantIds = conversationParticipantRepository.findAllParticipantIds(conversation.getId());
+        byte[] audioBytes = audioServiceClient.downloadAudio(forwardedFrom.getAudioFileId());
+        AudioUploadResponse uploadResponse = audioServiceClient.uploadVoiceBytes(
+                audioBytes,
+                forwardedFrom.getAudioFileId() + ".webm",
+                durationSeconds,
+                conversation.getId(),
+                participantIds);
+
+        Message message = Message.builder()
+                .conversation(conversation)
+                .sender(currentUser)
+                .content(VOICE_MESSAGE_CONTENT)
+                .type(MessageType.VOICE)
+                .replyTo(replyTo)
+                .forwardedFrom(forwardedFrom)
+                .audioFileId(uploadResponse.getFileId())
+                .audioDurationSeconds(uploadResponse.getDurationSeconds() != null
+                        ? uploadResponse.getDurationSeconds()
+                        : durationSeconds)
+                .build();
+
+        return persistAndBroadcastMessage(conversation, message, currentUser.getId());
+    }
+
+    private MessageResponse persistAndBroadcastMessage(Conversation conversation, Message message, Long senderId) {
+        Message saved = messageRepository.save(message);
+        createInitialStatuses(saved, conversation.getId(), senderId);
+
+        conversation.setLastMessageAt(saved.getCreatedAt());
+        conversationRepository.save(conversation);
+
+        List<Long> participantIds = conversationParticipantRepository.findAllParticipantIds(conversation.getId());
+        MessageResponse response = MessageResponse.from(saved, DeliveryStatus.SENT);
+        webSocketMessageBroadcaster.broadcastMessage(conversation.getId(), response);
+        webSocketMessageBroadcaster.notifyConversationListUpdated(participantIds, conversation.getId());
+        userActivityService.markActive(senderId);
+
+        return response;
+    }
+
+    private void updateConversationLastMessage(Long conversationId) {
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation not found"));
+
+        messageRepository.findLatestMessagesForConversations(List.of(conversationId)).stream()
+                .findFirst()
+                .ifPresentOrElse(
+                        latest -> conversation.setLastMessageAt(latest.getCreatedAt()),
+                        () -> conversation.setLastMessageAt(null));
+        conversationRepository.save(conversation);
     }
 
     private List<MessageResponse> mapToResponses(List<Message> messages, Long currentUserId) {

@@ -1,7 +1,6 @@
 package rs.ac.uns.ftn.sitapp.service;
 
 import java.time.Instant;
-
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -12,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
 import rs.ac.uns.ftn.sitapp.dto.AdminActionResponse;
 import rs.ac.uns.ftn.sitapp.dto.BlockUserRequest;
+import rs.ac.uns.ftn.sitapp.dto.BlockedUserResponse;
 import rs.ac.uns.ftn.sitapp.dto.UserSearchResponse;
 import rs.ac.uns.ftn.sitapp.model.entity.User;
 import rs.ac.uns.ftn.sitapp.model.enums.RegistrationStatus;
@@ -29,6 +29,12 @@ public class AdminUserService {
                 .findByRegistrationStatusAndBlockedFalseOrderByUsernameAsc(RegistrationStatus.APPROVED)
                 .stream()
                 .map(UserSearchResponse::from)
+                .toList();
+    }
+
+    public List<BlockedUserResponse> listBlockedUsers() {
+        return userRepository.findByBlockedTrueOrderByBlockDateDesc().stream()
+                .map(BlockedUserResponse::from)
                 .toList();
     }
 
@@ -55,6 +61,23 @@ public class AdminUserService {
         userRepository.save(user);
 
         return new AdminActionResponse("Korisnik je uspešno blokiran");
+    }
+
+    @Transactional
+    public AdminActionResponse unblockUser(User admin, Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Korisnik nije pronađen"));
+
+        if (!user.isBlocked()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Korisnik nije blokiran");
+        }
+
+        user.setBlocked(false);
+        user.setBlockReason(null);
+        user.setBlockDate(null);
+        userRepository.save(user);
+
+        return new AdminActionResponse("Blokada je uklonjena");
     }
 
 }

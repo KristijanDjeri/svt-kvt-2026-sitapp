@@ -33,11 +33,19 @@ public class AdminAnalyticsRepository {
 
     public long countActiveUsers(Instant from, Instant toExclusive) {
         return singleLongResult("""
-                SELECT COUNT(DISTINCT sender_id)
-                FROM messages
-                WHERE created_at >= :from
-                AND created_at < :toExclusive
-                AND type IN ('TEXT', 'VOICE')
+                SELECT COUNT(DISTINCT user_id) FROM (
+                    SELECT u.id AS user_id
+                    FROM users u
+                    WHERE u.last_active >= :from
+                    AND u.last_active < :toExclusive
+                    AND u.registration_status = 'APPROVED'
+                    UNION
+                    SELECT DISTINCT m.sender_id AS user_id
+                    FROM messages m
+                    WHERE m.created_at >= :from
+                    AND m.created_at < :toExclusive
+                    AND m.type IN ('TEXT', 'VOICE')
+                ) active_users
                 """, from, toExclusive);
     }
 
@@ -81,13 +89,21 @@ public class AdminAnalyticsRepository {
             Instant toExclusive,
             AnalyticsGranularity granularity) {
         return bucketCounts("""
-                SELECT date_trunc(:unit, created_at) AS period_start, COUNT(DISTINCT sender_id)
-                FROM messages
-                WHERE created_at >= :from
-                AND created_at < :toExclusive
-                AND type IN ('TEXT', 'VOICE')
-                GROUP BY 1
-                ORDER BY 1
+                SELECT period_start, COUNT(DISTINCT user_id) FROM (
+                    SELECT date_trunc(:unit, u.last_active) AS period_start, u.id AS user_id
+                    FROM users u
+                    WHERE u.last_active >= :from
+                    AND u.last_active < :toExclusive
+                    AND u.registration_status = 'APPROVED'
+                    UNION ALL
+                    SELECT date_trunc(:unit, m.created_at) AS period_start, m.sender_id AS user_id
+                    FROM messages m
+                    WHERE m.created_at >= :from
+                    AND m.created_at < :toExclusive
+                    AND m.type IN ('TEXT', 'VOICE')
+                ) active_users
+                GROUP BY period_start
+                ORDER BY period_start
                 """, from, toExclusive, granularity);
     }
 

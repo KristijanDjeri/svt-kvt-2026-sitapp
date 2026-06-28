@@ -49,6 +49,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent)
       },
       {
+        path: 'users/:userId',
+        loadComponent: () =>
+          import('./pages/user-profile-view/user-profile-view.component').then(
+            m => m.UserProfileViewComponent
+          )
+      },
+      {
         path: 'starred',
         loadComponent: () =>
           import('./pages/starred-messages/starred-messages.component').then(m => m.StarredMessagesComponent)

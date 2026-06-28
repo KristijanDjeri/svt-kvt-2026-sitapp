@@ -19,6 +19,7 @@ import { MessageService } from '../../../core/services/message.service';
 import { RealtimeService } from '../../../core/services/realtime.service';
 import { StarredMessageService } from '../../../core/services/starred-message.service';
 import { Message, DeliveryStatus, MessagePreview } from '../../../core/models/message.model';
+import { RealtimeEvent } from '../../../core/models/realtime.model';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
@@ -88,6 +89,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
   readonly reactionUpdating = new Set<number>();
   readonly starUpdating = new Set<number>();
+  readonly deleteUpdating = new Set<number>();
 
   form = this.fb.nonNullable.group({
     content: ['', [Validators.required, Validators.maxLength(4000)]]
@@ -248,9 +250,26 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       return;
     }
 
-    this.realtime.subscribeToConversation(this.conversationId, (message) => {
-      this.handleRealtimeMessage(message);
+    this.realtime.subscribeToConversation(this.conversationId, (event) => {
+      this.handleRealtimeEvent(event);
     });
+  }
+
+  private handleRealtimeEvent(event: RealtimeEvent): void {
+    if (this.isSearchMode) {
+      return;
+    }
+
+    if (event.eventType === 'MESSAGE_DELETED' && event.messageId) {
+      this.messages = this.messages.filter((message) => message.id !== event.messageId);
+      return;
+    }
+
+    if (event.eventType !== 'MESSAGE' || !event.message) {
+      return;
+    }
+
+    this.handleRealtimeMessage(event.message);
   }
 
   private unsubscribeRealtime(): void {
@@ -659,6 +678,26 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       error: (err: HttpErrorResponse) => {
         this.errorMessage = getApiErrorMessage(err, 'Ažuriranje reakcije nije uspelo');
         this.reactionUpdating.delete(message.id);
+      }
+    });
+  }
+
+  deleteMessage(message: Message): void {
+    if (!this.isMine(message) || this.isSystemMessage(message) || this.deleteUpdating.has(message.id)) {
+      return;
+    }
+
+    this.deleteUpdating.add(message.id);
+    this.errorMessage = '';
+
+    this.messageService.deleteMessage(this.conversationId, message.id).subscribe({
+      next: () => {
+        this.messages = this.messages.filter((item) => item.id !== message.id);
+        this.deleteUpdating.delete(message.id);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = getApiErrorMessage(err, 'Brisanje poruke nije uspelo');
+        this.deleteUpdating.delete(message.id);
       }
     });
   }

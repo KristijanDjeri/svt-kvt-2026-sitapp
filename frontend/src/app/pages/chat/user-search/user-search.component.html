@@ -1,5 +1,15 @@
 <form class="search-form" [formGroup]="form" (ngSubmit)="search()">
   <input type="text" formControlName="q" placeholder="Pretraži po imenu, korisničkom imenu, emailu ili telefonu..." />
+  <div class="filters">
+    <label class="checkbox">
+      <input type="checkbox" formControlName="hasPhoto" />
+      Samo sa profilnom slikom
+    </label>
+    <label>
+      Aktivni od
+      <input type="date" formControlName="activeSince" />
+    </label>
+  </div>
   <button type="submit" [disabled]="searching">
     {{ searching ? '...' : 'Traži' }}
   </button>
@@ -13,15 +23,18 @@
   <ul class="results">
     @for (user of results; track user.id) {
       <li>
-        <button
-          type="button"
-          class="result-item"
-          (click)="startConversation(user)"
-          [disabled]="startingId === user.id"
-        >
-          <span class="name">{{ user.firstName }} {{ user.lastName }}</span>
-          <span class="username">{{ '@' + user.username }}</span>
-        </button>
+        <div class="result-item">
+          <button
+            type="button"
+            class="result-main"
+            (click)="startConversation(user)"
+            [disabled]="startingId === user.id"
+          >
+            <span class="name">{{ user.firstName }} {{ user.lastName }}</span>
+            <span class="username">{{ '@' + user.username }}</span>
+          </button>
+          <a [routerLink]="['/users', user.id]" class="profile-link">Profil</a>
+        </div>
       </li>
     }
   </ul>

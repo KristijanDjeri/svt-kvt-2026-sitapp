@@ -1,0 +1,24 @@
+meta {
+  name: Get Public Profile (K8)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/users/{{participantId}}/profile
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.username: isDefined
+}
+
+docs {
+  ## K8 — Javni profil korisnika (about vidljiv drugima)
+}

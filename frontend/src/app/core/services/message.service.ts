@@ -79,4 +79,10 @@ export class MessageService {
       { params }
     );
   }
+
+  deleteMessage(conversationId: number, messageId: number): Observable<void> {
+    return this.http.delete<void>(
+      `${environment.apiUrl}/api/conversations/${conversationId}/messages/${messageId}`
+    );
+  }
 }

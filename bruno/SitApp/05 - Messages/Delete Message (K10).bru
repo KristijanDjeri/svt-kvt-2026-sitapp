@@ -1,0 +1,26 @@
+meta {
+  name: Delete Message
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  ## Brisanje poruke (K10)
+
+  Samo pošiljalac može da obriše svoju poruku.
+  Za VOICE poruke briše se i audio fajl iz mikroservisa.
+}

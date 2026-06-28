@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -56,5 +57,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("hasPhoto") boolean hasPhoto,
             @Param("filterByActiveSince") boolean filterByActiveSince,
             @Param("activeSince") Instant activeSince);
+
+    List<User> findByBlockedTrueOrderByBlockDateDesc();
+
+    @Modifying
+    @Query("""
+            UPDATE User u
+            SET u.lastActive = :activeAt
+            WHERE u.id = :userId
+            """)
+    void updateLastActive(@Param("userId") Long userId, @Param("activeAt") Instant activeAt);
 
 }

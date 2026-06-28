@@ -37,14 +37,78 @@ public class AudioServiceClient {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio file is required");
         }
 
+        try {
+            return uploadVoiceBytes(
+                    audio.getBytes(),
+                    audio.getOriginalFilename(),
+                    durationSeconds,
+                    conversationId,
+                    allowedUserIds);
+        } catch (ResponseStatusException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid audio file", ex);
+        }
+    }
+
+    public AudioUploadResponse uploadVoiceBytes(
+            byte[] audioBytes,
+            String originalFilename,
+            int durationSeconds,
+            Long conversationId,
+            List<Long> allowedUserIds) {
+        if (audioBytes == null || audioBytes.length == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio file is required");
+        }
+
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", toAudioResource(audio));
+        body.add("file", toAudioResource(audioBytes, originalFilename));
         body.add("duration_seconds", durationSeconds);
         body.add("conversation_id", conversationId);
         body.add("allowed_user_ids", allowedUserIds.stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining(",")));
 
+        return postUpload(body);
+    }
+
+    public byte[] downloadAudio(String fileId) {
+        try {
+            byte[] data = restClient.get()
+                    .uri(baseUrl + "/api/audio/" + fileId + "/internal")
+                    .header("X-Internal-Secret", internalSecret)
+                    .retrieve()
+                    .body(byte[].class);
+
+            if (data == null || data.length == 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Audio download returned empty data");
+            }
+
+            return data;
+        } catch (ResponseStatusException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Audio download failed", ex);
+        }
+    }
+
+    public void deleteAudio(String fileId) {
+        if (fileId == null || fileId.isBlank()) {
+            return;
+        }
+
+        try {
+            restClient.delete()
+                    .uri(baseUrl + "/api/audio/" + fileId)
+                    .header("X-Internal-Secret", internalSecret)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Audio delete failed", ex);
+        }
+    }
+
+    private AudioUploadResponse postUpload(MultiValueMap<String, Object> body) {
         try {
             AudioUploadResponse response = restClient.post()
                     .uri(baseUrl + "/api/audio/upload")
@@ -65,20 +129,15 @@ public class AudioServiceClient {
         }
     }
 
-    private ByteArrayResource toAudioResource(MultipartFile audio) {
-        try {
-            return new ByteArrayResource(audio.getBytes()) {
-                @Override
-                public String getFilename() {
-                    String originalFilename = audio.getOriginalFilename();
-                    return originalFilename != null && !originalFilename.isBlank()
-                            ? originalFilename
-                            : "voice.webm";
-                }
-            };
-        } catch (Exception ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid audio file", ex);
-        }
+    private ByteArrayResource toAudioResource(byte[] audioBytes, String originalFilename) {
+        return new ByteArrayResource(audioBytes) {
+            @Override
+            public String getFilename() {
+                return originalFilename != null && !originalFilename.isBlank()
+                        ? originalFilename
+                        : "voice.webm";
+            }
+        };
     }
 
 }

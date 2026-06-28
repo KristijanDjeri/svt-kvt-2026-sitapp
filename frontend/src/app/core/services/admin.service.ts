@@ -6,6 +6,7 @@ import { AdminActionResponse } from '../models/admin-action.model';
 import { BlockUserRequest } from '../models/block-user-request.model';
 import { PendingRegistration } from '../models/pending-registration.model';
 import { UserSummary } from '../models/conversation.model';
+import { BlockedUser } from '../models/user-public-profile.model';
 import { AnalyticsGranularity, AnalyticsResponse } from '../models/analytics.model';
 
 @Injectable({ providedIn: 'root' })
@@ -40,6 +41,17 @@ export class AdminService {
     return this.http.post<AdminActionResponse>(
       `${environment.apiUrl}/api/admin/users/${userId}/block`,
       request
+    );
+  }
+
+  getBlockedUsers(): Observable<BlockedUser[]> {
+    return this.http.get<BlockedUser[]>(`${environment.apiUrl}/api/admin/users/blocked`);
+  }
+
+  unblockUser(userId: number): Observable<AdminActionResponse> {
+    return this.http.post<AdminActionResponse>(
+      `${environment.apiUrl}/api/admin/users/${userId}/unblock`,
+      {}
     );
   }
 
