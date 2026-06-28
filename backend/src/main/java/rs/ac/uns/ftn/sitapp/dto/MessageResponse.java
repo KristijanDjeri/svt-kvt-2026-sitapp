@@ -23,6 +23,8 @@ public class MessageResponse {
     private MessagePreviewResponse forwardedFrom;
     private List<ReactionSummaryResponse> reactions;
     private boolean starred;
+    private String audioFileId;
+    private Integer audioDurationSeconds;
     private Instant createdAt;
     private DeliveryStatus deliveryStatus;
 
@@ -63,6 +65,8 @@ public class MessageResponse {
                 forwardedFrom,
                 reactions,
                 starred,
+                message.getAudioFileId(),
+                message.getAudioDurationSeconds(),
                 message.getCreatedAt(),
                 deliveryStatus);
     }

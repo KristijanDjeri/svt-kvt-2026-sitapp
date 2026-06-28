@@ -11,9 +11,11 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
+import rs.ac.uns.ftn.sitapp.dto.AudioUploadResponse;
 import rs.ac.uns.ftn.sitapp.dto.MessageResponse;
 import rs.ac.uns.ftn.sitapp.dto.ReactionSummaryResponse;
 import rs.ac.uns.ftn.sitapp.dto.SendMessageRequest;
@@ -37,6 +39,10 @@ import rs.ac.uns.ftn.sitapp.repository.UserRepository;
 @RequiredArgsConstructor
 public class MessageService {
 
+    private static final String VOICE_MESSAGE_CONTENT = "🎤 Glasovna poruka";
+    private static final int MIN_VOICE_DURATION_SECONDS = 1;
+    private static final int MAX_VOICE_DURATION_SECONDS = 300;
+
     private final ConversationRepository conversationRepository;
     private final ConversationParticipantRepository conversationParticipantRepository;
     private final MessageRepository messageRepository;
@@ -45,6 +51,7 @@ public class MessageService {
     private final StarredMessageRepository starredMessageRepository;
     private final UserRepository userRepository;
     private final WebSocketMessageBroadcaster webSocketMessageBroadcaster;
+    private final AudioServiceClient audioServiceClient;
 
     @Transactional
     public MessageResponse sendMessage(User currentUser, Long conversationId, SendMessageRequest request) {
@@ -63,6 +70,52 @@ public class MessageService {
                 .type(MessageType.TEXT)
                 .replyTo(replyTo)
                 .forwardedFrom(forwardedFrom)
+                .build();
+
+        Message saved = messageRepository.save(message);
+        createInitialStatuses(saved, conversationId, currentUser.getId());
+
+        conversation.setLastMessageAt(saved.getCreatedAt());
+        conversationRepository.save(conversation);
+
+        webSocketMessageBroadcaster.broadcast(
+                conversationId,
+                MessageResponse.from(saved, DeliveryStatus.SENT));
+
+        return MessageResponse.from(saved, DeliveryStatus.SENT);
+    }
+
+    @Transactional
+    public MessageResponse sendVoiceMessage(
+            User currentUser,
+            Long conversationId,
+            MultipartFile audio,
+            int durationSeconds,
+            Long replyToId) {
+        if (durationSeconds < MIN_VOICE_DURATION_SECONDS || durationSeconds > MAX_VOICE_DURATION_SECONDS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid voice message duration");
+        }
+
+        Conversation conversation = requireParticipantConversation(currentUser, conversationId);
+        Message replyTo = resolveReplyTarget(conversationId, replyToId);
+        List<Long> participantIds = conversationParticipantRepository.findAllParticipantIds(conversationId);
+
+        AudioUploadResponse uploadResponse = audioServiceClient.uploadVoiceMessage(
+                audio,
+                durationSeconds,
+                conversationId,
+                participantIds);
+
+        Message message = Message.builder()
+                .conversation(conversation)
+                .sender(currentUser)
+                .content(VOICE_MESSAGE_CONTENT)
+                .type(MessageType.VOICE)
+                .replyTo(replyTo)
+                .audioFileId(uploadResponse.getFileId())
+                .audioDurationSeconds(uploadResponse.getDurationSeconds() != null
+                        ? uploadResponse.getDurationSeconds()
+                        : durationSeconds)
                 .build();
 
         Message saved = messageRepository.save(message);

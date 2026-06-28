@@ -1,0 +1,27 @@
+.voice-player {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 12rem;
+}
+
+.voice-player audio {
+  flex: 1;
+  min-width: 0;
+  height: 2rem;
+}
+
+.voice-duration {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: #556;
+}
+
+.voice-status {
+  font-size: 0.8rem;
+  color: #556;
+}
+
+.voice-status.error {
+  color: #b42318;
+}

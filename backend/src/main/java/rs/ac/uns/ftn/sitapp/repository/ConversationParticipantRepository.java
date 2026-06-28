@@ -21,6 +21,12 @@ public interface ConversationParticipantRepository extends JpaRepository<Convers
             @Param("conversationId") Long conversationId,
             @Param("userId") Long userId);
 
+    @Query("""
+            SELECT cp.user.id FROM ConversationParticipant cp
+            WHERE cp.conversation.id = :conversationId
+            """)
+    List<Long> findAllParticipantIds(@Param("conversationId") Long conversationId);
+
     void deleteByConversationIdAndUserId(Long conversationId, Long userId);
 
 }

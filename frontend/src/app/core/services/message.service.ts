@@ -35,6 +35,25 @@ export class MessageService {
     );
   }
 
+  sendVoiceMessage(
+    conversationId: number,
+    audio: Blob,
+    durationSeconds: number,
+    replyToId?: number
+  ): Observable<Message> {
+    const formData = new FormData();
+    formData.append('audio', audio, 'voice.webm');
+    formData.append('durationSeconds', String(durationSeconds));
+    if (replyToId !== undefined) {
+      formData.append('replyToId', String(replyToId));
+    }
+
+    return this.http.post<Message>(
+      `${environment.apiUrl}/api/conversations/${conversationId}/messages/voice`,
+      formData
+    );
+  }
+
   updateMessageStatus(
     conversationId: number,
     messageId: number,

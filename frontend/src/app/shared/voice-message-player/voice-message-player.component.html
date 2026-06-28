@@ -1,0 +1,11 @@
+<div class="voice-player">
+  @if (loading) {
+    <span class="voice-status">Učitavam...</span>
+  } @else if (errorMessage) {
+    <span class="voice-status error">{{ errorMessage }}</span>
+  } @else if (audioSrc) {
+    <audio controls preload="metadata" [src]="audioSrc"></audio>
+  }
+
+  <span class="voice-duration">{{ formatDuration(durationSeconds) }}</span>
+</div>

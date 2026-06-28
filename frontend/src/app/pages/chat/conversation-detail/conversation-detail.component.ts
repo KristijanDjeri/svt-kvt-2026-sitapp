@@ -24,11 +24,13 @@ import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { GroupMembersPanelComponent } from '../group-members-panel/group-members-panel.component';
 import { GroupEditPanelComponent } from '../group-edit-panel/group-edit-panel.component';
+import { VoiceMessagePlayerComponent } from '../../../shared/voice-message-player/voice-message-player.component';
+import { messagePreviewText } from '../../../core/utils/message.utils';
 
 @Component({
   selector: 'app-conversation-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, GroupMembersPanelComponent, GroupEditPanelComponent],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe, GroupMembersPanelComponent, GroupEditPanelComponent, VoiceMessagePlayerComponent],
   templateUrl: './conversation-detail.component.html',
   styleUrl: './conversation-detail.component.css'
 })
@@ -51,6 +53,10 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private shouldScroll = false;
   private readonly statusUpdateInFlight = new Set<number>();
   private readonly processedIncomingIds = new Set<number>();
+  private mediaRecorder: MediaRecorder | null = null;
+  private mediaStream: MediaStream | null = null;
+  private recordedChunks: Blob[] = [];
+  private recordingTimerId?: ReturnType<typeof setInterval>;
 
   readonly quickReactions = ['👍', '❤', '😂'] as const;
 
@@ -74,6 +80,11 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   isGroupAdmin = false;
   showGroupMembersPanel = false;
   showGroupEditPanel = false;
+  isRecording = false;
+  recordingSeconds = 0;
+  voiceSending = false;
+  recordedBlob: Blob | null = null;
+  recordedDurationSeconds = 0;
 
   readonly reactionUpdating = new Set<number>();
   readonly starUpdating = new Set<number>();
@@ -110,6 +121,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.isGroupAdmin = false;
       this.showGroupMembersPanel = false;
       this.showGroupEditPanel = false;
+      this.cancelVoiceRecording();
       this.loadTitle();
       this.loadGroupAdminStatus();
       this.loadMessages();
@@ -119,6 +131,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
     this.searchSub?.unsubscribe();
+    this.cancelVoiceRecording();
     this.unsubscribeRealtime();
   }
 
@@ -321,6 +334,157 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     });
   }
 
+  async toggleVoiceRecording(): Promise<void> {
+    if (this.isRecording) {
+      this.stopVoiceRecording();
+      return;
+    }
+
+    if (this.recordedBlob || this.voiceSending) {
+      return;
+    }
+
+    await this.startVoiceRecording();
+  }
+
+  sendVoiceMessage(): void {
+    if (!this.recordedBlob || this.voiceSending) {
+      return;
+    }
+
+    const duration = Math.max(1, this.recordedDurationSeconds || this.recordingSeconds);
+    this.voiceSending = true;
+    this.errorMessage = '';
+
+    const replyToId = this.replyingTo?.id;
+    this.messageService
+      .sendVoiceMessage(this.conversationId, this.recordedBlob, duration, replyToId)
+      .subscribe({
+        next: (message) => {
+          this.messages = [...this.messages, this.normalizeMessage(message)];
+          this.clearRecordedVoice();
+          this.replyingTo = null;
+          this.voiceSending = false;
+          this.shouldScroll = true;
+        },
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage = getApiErrorMessage(err, 'Slanje glasovne poruke nije uspelo');
+          this.voiceSending = false;
+        }
+      });
+  }
+
+  cancelVoiceRecording(): void {
+    this.clearRecordingTimer();
+    this.isRecording = false;
+    this.clearRecordedVoice();
+
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      this.mediaRecorder.onstop = null;
+      this.mediaRecorder.stop();
+    }
+
+    this.cleanupRecordingResources();
+  }
+
+  formatRecordingDuration(totalSeconds: number): string {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  isSystemMessage(message: Message): boolean {
+    return message.type === 'SYSTEM';
+  }
+
+  private async startVoiceRecording(): Promise<void> {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      this.errorMessage = 'Mikrofon nije podržan u ovom pregledaču';
+      return;
+    }
+
+    try {
+      this.errorMessage = '';
+      this.clearRecordedVoice();
+      this.recordedChunks = [];
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.mediaStream = stream;
+
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : 'audio/webm';
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      this.mediaRecorder = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.recordedChunks.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        if (this.recordedChunks.length > 0) {
+          this.recordedBlob = new Blob(this.recordedChunks, { type: mimeType });
+          this.recordedDurationSeconds = this.recordingSeconds;
+        }
+        this.cleanupRecordingStream();
+      };
+
+      recorder.start();
+      this.isRecording = true;
+      this.recordingSeconds = 0;
+      this.recordingTimerId = setInterval(() => {
+        this.recordingSeconds += 1;
+        if (this.recordingSeconds >= 300) {
+          this.stopVoiceRecording();
+        }
+      }, 1000);
+    } catch {
+      this.errorMessage = 'Pristup mikrofonu nije dozvoljen';
+      this.cleanupRecordingResources();
+    }
+  }
+
+  stopVoiceRecording(): void {
+    if (!this.isRecording || !this.mediaRecorder) {
+      return;
+    }
+
+    this.clearRecordingTimer();
+    this.isRecording = false;
+
+    if (this.mediaRecorder.state !== 'inactive') {
+      this.mediaRecorder.stop();
+    }
+  }
+
+  private clearRecordedVoice(): void {
+    this.recordedBlob = null;
+    this.recordedChunks = [];
+    this.recordingSeconds = 0;
+    this.recordedDurationSeconds = 0;
+  }
+
+  private clearRecordingTimer(): void {
+    if (this.recordingTimerId) {
+      clearInterval(this.recordingTimerId);
+      this.recordingTimerId = undefined;
+    }
+  }
+
+  private cleanupRecordingStream(): void {
+    this.mediaStream?.getTracks().forEach((track) => track.stop());
+    this.mediaStream = null;
+    this.mediaRecorder = null;
+  }
+
+  private cleanupRecordingResources(): void {
+    this.clearRecordingTimer();
+    this.cleanupRecordingStream();
+  }
+
   isMine(message: Message): boolean {
     return message.sender.id === this.currentUserId;
   }
@@ -367,7 +531,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
     this.messageService
       .sendMessage(targetConversationId, {
-        content: this.forwardingMessage.content,
+        content: messagePreviewText(this.forwardingMessage.content, this.forwardingMessage.type),
         forwardedFromId: this.forwardingMessage.id
       })
       .subscribe({
@@ -390,13 +554,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     return `${source.sender.firstName} ${source.sender.lastName}`;
   }
 
-  replyPreviewText(content: string, maxLength = 80): string {
-    const trimmed = content.trim();
-    if (trimmed.length <= maxLength) {
-      return trimmed;
-    }
-
-    return `${trimmed.slice(0, maxLength)}…`;
+  replyPreviewText(content: string, type: string = 'TEXT', maxLength = 80): string {
+    return messagePreviewText(content, type, maxLength);
   }
 
   toggleMessageSearch(): void {

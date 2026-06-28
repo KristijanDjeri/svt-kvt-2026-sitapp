@@ -62,6 +62,12 @@
       }
     } @else {
       @for (message of messages; track message.id) {
+        @if (isSystemMessage(message)) {
+          <div class="system-message">
+            <span>{{ message.content }}</span>
+            <span class="system-time">{{ message.createdAt | date: 'HH:mm' }}</span>
+          </div>
+        } @else {
         <div class="bubble-row" [class.mine]="isMine(message)">
           <div class="bubble">
             @if (!isMine(message)) {
@@ -76,6 +82,12 @@
                 <span class="reply-text">{{ replyPreviewText(message.replyTo.content) }}</span>
               </div>
             }
+            @if (message.type === 'VOICE' && message.audioFileId) {
+              <app-voice-message-player
+                [audioFileId]="message.audioFileId"
+                [durationSeconds]="message.audioDurationSeconds"
+              />
+            } @else {
             <p class="content">
               @for (part of contentHighlightParts(message.content); track $index) {
                 @if (part.highlight) {
@@ -85,6 +97,7 @@
                 }
               }
             </p>
+            }
             @if (message.reactions.length > 0) {
               <div class="reactions">
                 @for (reaction of message.reactions; track reaction.emoji) {
@@ -151,6 +164,7 @@
             </button>
           </div>
         </div>
+        }
       }
     }
   </div>
@@ -159,13 +173,41 @@
     <div class="reply-bar">
       <div class="reply-bar-content">
         <span class="reply-bar-label">Odgovor na {{ replyAuthorName(replyingTo) }}</span>
-        <span class="reply-bar-text">{{ replyPreviewText(replyingTo.content) }}</span>
+        <span class="reply-bar-text">{{ replyPreviewText(replyingTo.content, replyingTo.type) }}</span>
       </div>
       <button type="button" class="reply-bar-cancel" (click)="cancelReply()" title="Otkaži">✕</button>
     </div>
   }
 
+  @if (isRecording) {
+    <div class="voice-recording-bar">
+      <span class="recording-indicator">● Snimanje {{ formatRecordingDuration(recordingSeconds) }}</span>
+      <button type="button" class="voice-action-btn" (click)="cancelVoiceRecording()">Otkaži</button>
+      <button type="button" class="voice-action-btn primary" (click)="stopVoiceRecording()">Zaustavi</button>
+    </div>
+  }
+
+  @if (recordedBlob && !isRecording) {
+    <div class="voice-preview-bar">
+      <span class="voice-preview-label">Glasovna poruka spremna ({{ formatRecordingDuration(recordedDurationSeconds) }})</span>
+      <button type="button" class="voice-action-btn" (click)="cancelVoiceRecording()" [disabled]="voiceSending">Otkaži</button>
+      <button type="button" class="voice-action-btn primary" (click)="sendVoiceMessage()" [disabled]="voiceSending">
+        {{ voiceSending ? 'Šaljem...' : 'Pošalji' }}
+      </button>
+    </div>
+  }
+
   <form class="composer" [formGroup]="form" (ngSubmit)="send()">
+    <button
+      type="button"
+      class="mic-btn"
+      [class.recording]="isRecording"
+      [disabled]="voiceSending || sending || !!recordedBlob"
+      (click)="toggleVoiceRecording()"
+      title="Snimi glasovnu poruku"
+    >
+      🎤
+    </button>
     <input
       type="text"
       formControlName="content"
@@ -187,7 +229,7 @@
 
         <div class="forward-preview">
           <span class="forward-preview-label">Poruka:</span>
-          <span class="forward-preview-text">{{ replyPreviewText(forwardingMessage.content) }}</span>
+          <span class="forward-preview-text">{{ replyPreviewText(forwardingMessage.content, forwardingMessage.type) }}</span>
         </div>
 
         @if (forwardTargetsLoading) {

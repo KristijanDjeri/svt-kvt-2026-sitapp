@@ -62,7 +62,7 @@
             <div class="item-bottom">
               <span class="preview">
                 @if (conversation.lastMessage) {
-                  {{ conversation.lastMessage.content }}
+                  {{ lastMessagePreview(conversation) }}
                 } @else {
                   Nema poruka
                 }

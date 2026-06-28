@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +50,22 @@ public class MessageController {
             @PathVariable Long conversationId,
             @Valid @RequestBody SendMessageRequest request) {
         return messageService.sendMessage(userDetails.getUser(), conversationId, request);
+    }
+
+    @PostMapping("/voice")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MessageResponse sendVoiceMessage(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long conversationId,
+            @RequestParam MultipartFile audio,
+            @RequestParam int durationSeconds,
+            @RequestParam(required = false) Long replyToId) {
+        return messageService.sendVoiceMessage(
+                userDetails.getUser(),
+                conversationId,
+                audio,
+                durationSeconds,
+                replyToId);
     }
 
     @PatchMapping("/{messageId}/status")

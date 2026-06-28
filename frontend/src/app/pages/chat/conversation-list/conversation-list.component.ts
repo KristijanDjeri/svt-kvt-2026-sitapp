@@ -7,6 +7,7 @@ import { ConversationService } from '../../../core/services/conversation.service
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle, getGroupInitials } from '../../../core/utils/conversation.utils';
+import { messagePreviewText } from '../../../core/utils/message.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { UserSearchComponent } from '../user-search/user-search.component';
 import { CreateGroupComponent } from '../create-group/create-group.component';
@@ -144,5 +145,16 @@ export class ConversationListComponent implements OnInit, OnDestroy {
 
   isGroupConversation(conversation: ConversationListItem): boolean {
     return conversation.type === 'GROUP';
+  }
+
+  lastMessagePreview(conversation: ConversationListItem): string {
+    if (!conversation.lastMessage) {
+      return 'Nema poruka';
+    }
+
+    return messagePreviewText(
+      conversation.lastMessage.content,
+      conversation.lastMessage.type
+    );
   }
 }

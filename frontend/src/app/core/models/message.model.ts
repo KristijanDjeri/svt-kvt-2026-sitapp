@@ -29,6 +29,8 @@ export interface Message {
   forwardedFrom: MessagePreview | null;
   reactions: ReactionSummary[];
   starred: boolean;
+  audioFileId: string | null;
+  audioDurationSeconds: number | null;
   createdAt: string;
   deliveryStatus: DeliveryStatus | null;
 }
