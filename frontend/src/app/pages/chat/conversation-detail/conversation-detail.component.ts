@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { MessageService } from '../../../core/services/message.service';
-import { Message, DeliveryStatus } from '../../../core/models/message.model';
+import { Message, DeliveryStatus, ReplyPreview } from '../../../core/models/message.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 
@@ -49,6 +49,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   loading = false;
   sending = false;
   errorMessage = '';
+  replyingTo: Message | null = null;
 
   form = this.fb.nonNullable.group({
     content: ['', [Validators.required, Validators.maxLength(4000)]]
@@ -71,6 +72,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.form.reset();
       this.processedIncomingIds.clear();
       this.statusUpdateInFlight.clear();
+      this.replyingTo = null;
       this.stopPolling();
       this.loadTitle();
       this.loadMessages();
@@ -188,10 +190,16 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     this.sending = true;
     this.errorMessage = '';
 
-    this.messageService.sendMessage(this.conversationId, { content }).subscribe({
+    const request: { content: string; replyToId?: number } = { content };
+    if (this.replyingTo) {
+      request.replyToId = this.replyingTo.id;
+    }
+
+    this.messageService.sendMessage(this.conversationId, request).subscribe({
       next: (message) => {
         this.messages = [...this.messages, message];
         this.form.reset();
+        this.replyingTo = null;
         this.sending = false;
         this.shouldScroll = true;
       },
@@ -204,6 +212,27 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
   isMine(message: Message): boolean {
     return message.sender.id === this.currentUserId;
+  }
+
+  startReply(message: Message): void {
+    this.replyingTo = message;
+  }
+
+  cancelReply(): void {
+    this.replyingTo = null;
+  }
+
+  replyAuthorName(source: Message | ReplyPreview): string {
+    return `${source.sender.firstName} ${source.sender.lastName}`;
+  }
+
+  replyPreviewText(content: string, maxLength = 80): string {
+    const trimmed = content.trim();
+    if (trimmed.length <= maxLength) {
+      return trimmed;
+    }
+
+    return `${trimmed.slice(0, maxLength)}…`;
   }
 
   statusLabel(status: Message['deliveryStatus']): string {

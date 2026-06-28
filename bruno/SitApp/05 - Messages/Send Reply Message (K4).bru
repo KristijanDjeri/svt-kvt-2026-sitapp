@@ -1,0 +1,39 @@
+meta {
+  name: Send Reply Message (K4)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "content": "Ovo je odgovor na prethodnu poruku.",
+    "replyToId": {{messageId}}
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.type: eq TEXT
+  res.body.replyTo.id: eq {{messageId}}
+}
+
+docs {
+  ## K4 — Reply na poruku
+
+  Prvo pokreni **Send Message (K4)** da se postavi `messageId`.
+  `replyToId` mora referencirati poruku iz istog razgovora.
+}

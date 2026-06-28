@@ -38,12 +38,14 @@ public class MessageService {
     @Transactional
     public MessageResponse sendMessage(User currentUser, Long conversationId, SendMessageRequest request) {
         Conversation conversation = requireParticipantConversation(currentUser, conversationId);
+        Message replyTo = resolveReplyTarget(conversationId, request.getReplyToId());
 
         Message message = Message.builder()
                 .conversation(conversation)
                 .sender(currentUser)
                 .content(request.getContent().trim())
                 .type(MessageType.TEXT)
+                .replyTo(replyTo)
                 .build();
 
         Message saved = messageRepository.save(message);
@@ -157,6 +159,21 @@ public class MessageService {
             case DELIVERED -> next == DeliveryStatus.READ;
             case READ -> false;
         };
+    }
+
+    private Message resolveReplyTarget(Long conversationId, Long replyToId) {
+        if (replyToId == null) {
+            return null;
+        }
+
+        Message replyTarget = messageRepository.findById(replyToId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reply target not found"));
+
+        if (!replyTarget.getConversation().getId().equals(conversationId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reply target is not in this conversation");
+        }
+
+        return replyTarget;
     }
 
     private Conversation requireParticipantConversation(User currentUser, Long conversationId) {

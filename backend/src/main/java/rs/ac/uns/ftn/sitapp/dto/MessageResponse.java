@@ -17,6 +17,7 @@ public class MessageResponse {
     private UserSearchResponse sender;
     private String content;
     private MessageType type;
+    private ReplyPreviewResponse replyTo;
     private Instant createdAt;
     private DeliveryStatus deliveryStatus;
 
@@ -25,12 +26,17 @@ public class MessageResponse {
     }
 
     public static MessageResponse from(Message message, DeliveryStatus deliveryStatus) {
+        ReplyPreviewResponse replyTo = message.getReplyTo() != null
+                ? ReplyPreviewResponse.from(message.getReplyTo())
+                : null;
+
         return new MessageResponse(
                 message.getId(),
                 message.getConversation().getId(),
                 UserSearchResponse.from(message.getSender()),
                 message.getContent(),
                 message.getType(),
+                replyTo,
                 message.getCreatedAt(),
                 deliveryStatus);
     }

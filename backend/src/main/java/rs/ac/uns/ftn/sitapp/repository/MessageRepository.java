@@ -13,6 +13,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
+            LEFT JOIN FETCH m.replyTo rt
+            LEFT JOIN FETCH rt.sender
             WHERE m.conversation.id = :conversationId
             AND (:afterId IS NULL OR m.id > :afterId)
             ORDER BY m.createdAt ASC

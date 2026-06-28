@@ -19,6 +19,12 @@
             @if (!isMine(message)) {
               <p class="sender-name">{{ message.sender.firstName }} {{ message.sender.lastName }}</p>
             }
+            @if (message.replyTo) {
+              <div class="reply-quote">
+                <span class="reply-author">{{ replyAuthorName(message.replyTo) }}</span>
+                <span class="reply-text">{{ replyPreviewText(message.replyTo.content) }}</span>
+              </div>
+            }
             <p class="content">{{ message.content }}</p>
             <div class="meta">
               <span class="time">{{ message.createdAt | date: 'HH:mm' }}</span>
@@ -29,10 +35,23 @@
               }
             </div>
           </div>
+          <button type="button" class="reply-btn" (click)="startReply(message)" title="Odgovori">
+            ↩
+          </button>
         </div>
       }
     }
   </div>
+
+  @if (replyingTo) {
+    <div class="reply-bar">
+      <div class="reply-bar-content">
+        <span class="reply-bar-label">Odgovor na {{ replyAuthorName(replyingTo) }}</span>
+        <span class="reply-bar-text">{{ replyPreviewText(replyingTo.content) }}</span>
+      </div>
+      <button type="button" class="reply-bar-cancel" (click)="cancelReply()" title="Otkaži">✕</button>
+    </div>
+  }
 
   <form class="composer" [formGroup]="form" (ngSubmit)="send()">
     <input
