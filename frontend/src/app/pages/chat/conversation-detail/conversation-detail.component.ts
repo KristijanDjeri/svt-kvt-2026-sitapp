@@ -16,6 +16,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { GroupService } from '../../../core/services/group.service';
 import { MessageService } from '../../../core/services/message.service';
+import { RealtimeService } from '../../../core/services/realtime.service';
 import { StarredMessageService } from '../../../core/services/starred-message.service';
 import { Message, DeliveryStatus, MessagePreview } from '../../../core/models/message.model';
 import { ConversationListItem } from '../../../core/models/conversation.model';
@@ -40,18 +41,17 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private readonly starredMessageService = inject(StarredMessageService);
   private readonly conversationService = inject(ConversationService);
   private readonly groupService = inject(GroupService);
+  private readonly realtime = inject(RealtimeService);
 
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLDivElement>;
 
   private routeSub?: Subscription;
   private searchSub?: Subscription;
   private readonly searchInput$ = new Subject<string>();
-  private pollIntervalId?: ReturnType<typeof setInterval>;
   private shouldScroll = false;
   private readonly statusUpdateInFlight = new Set<number>();
   private readonly processedIncomingIds = new Set<number>();
 
-  private readonly pollIntervalMs = 3000;
   readonly quickReactions = ['👍', '❤', '😂'] as const;
 
   conversationId = 0;
@@ -106,7 +106,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.forwardTargets = [];
       this.reactionPickerMessageId = null;
       this.clearMessageSearch(false);
-      this.stopPolling();
+      this.unsubscribeRealtime();
       this.isGroupAdmin = false;
       this.showGroupMembersPanel = false;
       this.showGroupEditPanel = false;
@@ -119,7 +119,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
     this.searchSub?.unsubscribe();
-    this.stopPolling();
+    this.unsubscribeRealtime();
   }
 
   ngAfterViewChecked(): void {
@@ -146,7 +146,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
           this.isSearchMode = true;
           this.activeSearchQuery = trimmed;
           this.searchLoading = true;
-          this.stopPolling();
+          this.unsubscribeRealtime();
           return this.messageService.searchMessages(this.conversationId, trimmed);
         })
       )
@@ -156,7 +156,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
           this.searchLoading = false;
 
           if (!this.isSearchMode) {
-            this.startPolling();
+            this.subscribeRealtime();
           }
         },
         error: (err: HttpErrorResponse) => {
@@ -221,7 +221,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         this.loading = false;
         this.shouldScroll = true;
         this.acknowledgeIncomingMessages(messages);
-        this.startPolling();
+        this.subscribeRealtime();
       },
       error: (err: HttpErrorResponse) => {
         this.errorMessage = getApiErrorMessage(err, 'Učitavanje poruka nije uspelo');
@@ -230,62 +230,61 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     });
   }
 
-  private startPolling(): void {
-    this.stopPolling();
-    this.pollIntervalId = setInterval(() => this.pollMessages(), this.pollIntervalMs);
-  }
-
-  private stopPolling(): void {
-    if (this.pollIntervalId !== undefined) {
-      clearInterval(this.pollIntervalId);
-      this.pollIntervalId = undefined;
-    }
-  }
-
-  private pollMessages(): void {
-    if (!this.conversationId || this.loading || this.isSearchMode) {
+  private subscribeRealtime(): void {
+    if (!this.conversationId || this.isSearchMode) {
       return;
     }
 
-    const afterId = this.lastMessageId;
-    const request$ =
-      afterId !== undefined
-        ? this.messageService.getMessages(this.conversationId, afterId)
-        : this.messageService.getMessages(this.conversationId);
-
-    request$.subscribe({
-      next: (newMessages) => {
-        if (newMessages.length > 0) {
-          const hadMessages = this.messages.length > 0;
-          const incomingFromOther = newMessages.some((m) => !this.isMine(m));
-
-          if (!hadMessages) {
-            this.messages = newMessages.map((message) => this.normalizeMessage(message));
-          } else {
-            this.messages = [
-              ...this.messages,
-              ...newMessages.map((message) => this.normalizeMessage(message))
-            ];
-          }
-
-          if (incomingFromOther) {
-            this.shouldScroll = true;
-          }
-
-          this.acknowledgeIncomingMessages(newMessages);
-        }
-
-        this.refreshMessageMetadata();
-      }
+    this.realtime.subscribeToConversation(this.conversationId, (message) => {
+      this.handleRealtimeMessage(message);
     });
   }
 
-  private get lastMessageId(): number | undefined {
-    if (this.messages.length === 0) {
-      return undefined;
+  private unsubscribeRealtime(): void {
+    if (this.conversationId) {
+      this.realtime.unsubscribeFromConversation(this.conversationId);
+    }
+  }
+
+  private handleRealtimeMessage(message: Message): void {
+    if (this.isSearchMode) {
+      return;
     }
 
-    return this.messages[this.messages.length - 1].id;
+    const normalized = this.normalizeMessage(message);
+    const existingIndex = this.messages.findIndex((item) => item.id === normalized.id);
+
+    if (existingIndex === -1) {
+      this.messages = [...this.messages, normalized];
+
+      if (!this.isMine(normalized)) {
+        this.shouldScroll = true;
+        this.acknowledgeIncomingMessages([normalized]);
+      }
+
+      return;
+    }
+
+    const existing = this.messages[existingIndex];
+    this.messages = this.messages.map((item) =>
+      item.id === normalized.id ? this.mergeRealtimeMessage(existing, normalized) : item
+    );
+  }
+
+  private mergeRealtimeMessage(existing: Message, incoming: Message): Message {
+    return {
+      ...incoming,
+      deliveryStatus: this.isMine(incoming)
+        ? incoming.deliveryStatus ?? existing.deliveryStatus
+        : existing.deliveryStatus,
+      reactions: incoming.reactions.map((reaction) => ({
+        ...reaction,
+        reactedByCurrentUser:
+          existing.reactions.find((item) => item.emoji === reaction.emoji)?.reactedByCurrentUser ??
+          reaction.reactedByCurrentUser
+      })),
+      starred: existing.starred
+    };
   }
 
   send(): void {
@@ -564,34 +563,6 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         next: () => this.statusUpdateInFlight.delete(messageId),
         error: () => this.statusUpdateInFlight.delete(messageId)
       });
-  }
-
-  private refreshMessageMetadata(): void {
-    if (this.isSearchMode) {
-      return;
-    }
-
-    this.messageService.getMessages(this.conversationId).subscribe({
-      next: (allMessages) => {
-        const freshById = new Map(
-          allMessages.map((message) => [message.id, this.normalizeMessage(message)])
-        );
-
-        this.messages = this.messages.map((message) => {
-          const fresh = freshById.get(message.id);
-          if (!fresh) {
-            return message;
-          }
-
-          return {
-            ...message,
-            deliveryStatus: this.isMine(message) ? fresh.deliveryStatus : message.deliveryStatus,
-            reactions: fresh.reactions,
-            starred: fresh.starred
-          };
-        });
-      }
-    });
   }
 
   private updateMessageInList(updated: Message): void {

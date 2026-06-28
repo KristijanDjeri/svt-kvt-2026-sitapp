@@ -44,6 +44,7 @@ public class MessageService {
     private final MessageReactionRepository messageReactionRepository;
     private final StarredMessageRepository starredMessageRepository;
     private final UserRepository userRepository;
+    private final WebSocketMessageBroadcaster webSocketMessageBroadcaster;
 
     @Transactional
     public MessageResponse sendMessage(User currentUser, Long conversationId, SendMessageRequest request) {
@@ -69,6 +70,10 @@ public class MessageService {
 
         conversation.setLastMessageAt(saved.getCreatedAt());
         conversationRepository.save(conversation);
+
+        webSocketMessageBroadcaster.broadcast(
+                conversationId,
+                MessageResponse.from(saved, DeliveryStatus.SENT));
 
         return MessageResponse.from(saved, DeliveryStatus.SENT);
     }
@@ -118,7 +123,10 @@ public class MessageService {
                 .build();
         messageReactionRepository.save(reaction);
 
-        return buildMessageResponse(message, currentUser.getId());
+        MessageResponse response = buildMessageResponse(message, currentUser.getId());
+        webSocketMessageBroadcaster.broadcast(conversationId, buildMessageResponse(message, message.getSender().getId()));
+
+        return response;
     }
 
     @Transactional
@@ -137,7 +145,10 @@ public class MessageService {
 
         messageReactionRepository.delete(reaction);
 
-        return buildMessageResponse(message, currentUser.getId());
+        MessageResponse response = buildMessageResponse(message, currentUser.getId());
+        webSocketMessageBroadcaster.broadcast(conversationId, buildMessageResponse(message, message.getSender().getId()));
+
+        return response;
     }
 
     @Transactional
@@ -173,7 +184,10 @@ public class MessageService {
         messageStatus.setStatus(request.getStatus());
         messageStatusRepository.save(messageStatus);
 
-        return buildMessageResponse(message, currentUser.getId());
+        MessageResponse response = buildMessageResponse(message, currentUser.getId());
+        webSocketMessageBroadcaster.broadcast(conversationId, buildMessageResponse(message, message.getSender().getId()));
+
+        return response;
     }
 
     @Transactional
@@ -190,6 +204,10 @@ public class MessageService {
 
         conversation.setLastMessageAt(saved.getCreatedAt());
         conversationRepository.save(conversation);
+
+        webSocketMessageBroadcaster.broadcast(
+                conversation.getId(),
+                toMessageResponse(saved, actor.getId()));
     }
 
     private List<MessageResponse> mapToResponses(List<Message> messages, Long currentUserId) {
