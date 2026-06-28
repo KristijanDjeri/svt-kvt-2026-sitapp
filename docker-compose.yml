@@ -24,5 +24,22 @@ services:
       - "1025:1025"   # SMTP
       - "8025:8025"   # Web UI
 
+  audio-service:
+    build: ./audio-service
+    ports:
+      - "8000:8000"
+    environment:
+      INTERNAL_SECRET: sitapp-audio-internal-secret
+      JWT_SECRET: sitapp-dev-jwt-secret-key-min-32-chars!
+      ALLOWED_ORIGINS: http://localhost:4200
+    volumes:
+      - audio_data:/app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
+  audio_data:

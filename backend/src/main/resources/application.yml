@@ -38,6 +38,9 @@ sitapp:
   upload:
     profile-pictures-dir: uploads/profile-pictures
     group-pictures-dir: uploads/group-pictures
+  audio-service:
+    base-url: http://localhost:8000
+    internal-secret: sitapp-audio-internal-secret
   jwt:
     secret: sitapp-dev-jwt-secret-key-min-32-chars!
     expiration-ms: 86400000
