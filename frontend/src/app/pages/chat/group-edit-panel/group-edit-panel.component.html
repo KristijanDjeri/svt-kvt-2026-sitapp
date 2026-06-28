@@ -1,0 +1,43 @@
+<div class="modal-backdrop" (click)="close()">
+  <div class="edit-panel" (click)="$event.stopPropagation()">
+    <header class="panel-header">
+      <h3>Uredi grupu</h3>
+      <button type="button" class="panel-close" (click)="close()">✕</button>
+    </header>
+
+    @if (loading) {
+      <p class="status">Učitavanje...</p>
+    } @else if (group) {
+      <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+        @if (currentPictureUrl) {
+          <div class="picture-preview">
+            <img [src]="currentPictureUrl" alt="Trenutna slika grupe" />
+          </div>
+        }
+
+        <label>
+          Naziv grupe
+          <input type="text" formControlName="name" autocomplete="off" />
+        </label>
+
+        <label>
+          Opis (opciono)
+          <textarea rows="3" formControlName="description"></textarea>
+        </label>
+
+        <label>
+          Nova slika (opciono)
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPictureSelected($event)" />
+        </label>
+
+        <button type="submit" class="btn-save" [disabled]="saving">
+          {{ saving ? 'Čuvanje...' : 'Sačuvaj' }}
+        </button>
+      </form>
+    }
+
+    @if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+  </div>
+</div>

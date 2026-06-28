@@ -22,11 +22,12 @@ import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { GroupMembersPanelComponent } from '../group-members-panel/group-members-panel.component';
+import { GroupEditPanelComponent } from '../group-edit-panel/group-edit-panel.component';
 
 @Component({
   selector: 'app-conversation-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, GroupMembersPanelComponent],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe, GroupMembersPanelComponent, GroupEditPanelComponent],
   templateUrl: './conversation-detail.component.html',
   styleUrl: './conversation-detail.component.css'
 })
@@ -72,6 +73,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   searchLoading = false;
   isGroupAdmin = false;
   showGroupMembersPanel = false;
+  showGroupEditPanel = false;
 
   readonly reactionUpdating = new Set<number>();
   readonly starUpdating = new Set<number>();
@@ -107,6 +109,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.stopPolling();
       this.isGroupAdmin = false;
       this.showGroupMembersPanel = false;
+      this.showGroupEditPanel = false;
       this.loadTitle();
       this.loadGroupAdminStatus();
       this.loadMessages();
@@ -193,6 +196,19 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   closeGroupMembersPanel(): void {
     this.showGroupMembersPanel = false;
     this.loadGroupAdminStatus();
+  }
+
+  openGroupEditPanel(): void {
+    this.showGroupEditPanel = true;
+  }
+
+  closeGroupEditPanel(): void {
+    this.showGroupEditPanel = false;
+  }
+
+  onGroupUpdated(): void {
+    this.loadTitle();
+    this.loadMessages();
   }
 
   loadMessages(): void {

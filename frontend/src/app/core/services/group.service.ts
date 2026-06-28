@@ -5,7 +5,8 @@ import { environment } from '../../../environments/environment';
 import {
   CreateGroupRequest,
   GroupMemberRole,
-  GroupResponse
+  GroupResponse,
+  UpdateGroupRequest
 } from '../models/group.model';
 
 @Injectable({ providedIn: 'root' })
@@ -58,5 +59,21 @@ export class GroupService {
       `${environment.apiUrl}/api/groups/${groupId}/members/${userId}/role`,
       { role }
     );
+  }
+
+  updateGroup(
+    groupId: number,
+    request: UpdateGroupRequest,
+    picture?: File | null
+  ): Observable<GroupResponse> {
+    const formData = new FormData();
+    formData.append('name', request.name.trim());
+    formData.append('description', request.description.trim());
+
+    if (picture) {
+      formData.append('picture', picture);
+    }
+
+    return this.http.patch<GroupResponse>(`${environment.apiUrl}/api/groups/${groupId}`, formData);
   }
 }

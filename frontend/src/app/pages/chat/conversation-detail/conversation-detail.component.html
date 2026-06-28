@@ -6,6 +6,14 @@
         <button
           type="button"
           class="search-toggle"
+          (click)="openGroupEditPanel()"
+          title="Uredi grupu"
+        >
+          ✏️
+        </button>
+        <button
+          type="button"
+          class="search-toggle"
           (click)="openGroupMembersPanel()"
           title="Upravljaj članovima"
         >
@@ -211,6 +219,15 @@
       [conversationId]="conversationId"
       [open]="showGroupMembersPanel"
       (closed)="closeGroupMembersPanel()"
+    />
+  }
+
+  @if (showGroupEditPanel) {
+    <app-group-edit-panel
+      [conversationId]="conversationId"
+      [open]="showGroupEditPanel"
+      (closed)="closeGroupEditPanel()"
+      (groupUpdated)="onGroupUpdated()"
     />
   }
 </div>
