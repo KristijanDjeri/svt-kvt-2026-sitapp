@@ -38,7 +38,7 @@ public class AdminAnalyticsService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid date range");
         }
 
-        if (ChronoUnit.DAYS.between(from, to) > MAX_RANGE_DAYS) {
+        if (ChronoUnit.DAYS.between(from, to) >= MAX_RANGE_DAYS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Date range is too large");
         }
 

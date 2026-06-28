@@ -13,6 +13,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
+            JOIN FETCH m.conversation
             LEFT JOIN FETCH m.replyTo
             LEFT JOIN FETCH m.replyTo.sender
             LEFT JOIN FETCH m.forwardedFrom
@@ -28,6 +29,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
+            JOIN FETCH m.conversation
             LEFT JOIN FETCH m.replyTo
             LEFT JOIN FETCH m.replyTo.sender
             LEFT JOIN FETCH m.forwardedFrom
