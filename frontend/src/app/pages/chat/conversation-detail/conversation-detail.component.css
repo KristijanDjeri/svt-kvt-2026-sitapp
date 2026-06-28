@@ -55,8 +55,46 @@
   justify-content: flex-end;
 }
 
-.bubble-row.mine .reply-btn {
+.bubble-row.mine .bubble-actions {
   order: -1;
+}
+
+.bubble-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.bubble-row:hover .bubble-actions {
+  opacity: 1;
+}
+
+.action-btn {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #667;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.action-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.forward-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #667;
+  font-style: italic;
 }
 
 .bubble {
@@ -101,29 +139,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.reply-btn {
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: #667;
-  font-size: 0.9rem;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s, background 0.15s;
-}
-
-.bubble-row:hover .reply-btn {
-  opacity: 1;
-}
-
-.reply-btn:hover {
-  background: rgba(0, 0, 0, 0.08);
 }
 
 .reply-bar {
@@ -235,4 +250,100 @@
 .composer button:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+}
+
+.forward-modal {
+  width: 100%;
+  max-width: 22rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.forward-modal-header,
+.forward-preview {
+  padding: 0.75rem 1rem;
+}
+
+.forward-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f0f2f5;
+  border-bottom: 1px solid #ddd;
+}
+
+.forward-modal-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.forward-modal-close {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #667;
+}
+
+.forward-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border-bottom: 1px solid #eee;
+}
+
+.forward-preview-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #128c7e;
+}
+
+.forward-preview-text {
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.forward-target-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.forward-target-list li + li {
+  border-top: 1px solid #eee;
+}
+
+.forward-target-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.forward-target-btn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.forward-target-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.forward-modal .status {
+  padding: 1rem;
 }

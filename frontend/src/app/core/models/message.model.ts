@@ -4,11 +4,14 @@ export type MessageType = 'TEXT' | 'VOICE' | 'SYSTEM';
 
 export type DeliveryStatus = 'SENT' | 'DELIVERED' | 'READ';
 
-export interface ReplyPreview {
+export interface MessagePreview {
   id: number;
   sender: UserSummary;
   content: string;
 }
+
+/** @deprecated Use MessagePreview */
+export type ReplyPreview = MessagePreview;
 
 export interface Message {
   id: number;
@@ -16,7 +19,8 @@ export interface Message {
   sender: UserSummary;
   content: string;
   type: MessageType;
-  replyTo: ReplyPreview | null;
+  replyTo: MessagePreview | null;
+  forwardedFrom: MessagePreview | null;
   createdAt: string;
   deliveryStatus: DeliveryStatus | null;
 }
@@ -24,4 +28,5 @@ export interface Message {
 export interface SendMessageRequest {
   content: string;
   replyToId?: number;
+  forwardedFromId?: number;
 }

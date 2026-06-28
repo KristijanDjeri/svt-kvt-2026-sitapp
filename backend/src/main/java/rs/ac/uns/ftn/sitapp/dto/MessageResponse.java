@@ -17,7 +17,8 @@ public class MessageResponse {
     private UserSearchResponse sender;
     private String content;
     private MessageType type;
-    private ReplyPreviewResponse replyTo;
+    private MessagePreviewResponse replyTo;
+    private MessagePreviewResponse forwardedFrom;
     private Instant createdAt;
     private DeliveryStatus deliveryStatus;
 
@@ -26,8 +27,11 @@ public class MessageResponse {
     }
 
     public static MessageResponse from(Message message, DeliveryStatus deliveryStatus) {
-        ReplyPreviewResponse replyTo = message.getReplyTo() != null
-                ? ReplyPreviewResponse.from(message.getReplyTo())
+        MessagePreviewResponse replyTo = message.getReplyTo() != null
+                ? MessagePreviewResponse.from(message.getReplyTo())
+                : null;
+        MessagePreviewResponse forwardedFrom = message.getForwardedFrom() != null
+                ? MessagePreviewResponse.from(message.getForwardedFrom())
                 : null;
 
         return new MessageResponse(
@@ -37,6 +41,7 @@ public class MessageResponse {
                 message.getContent(),
                 message.getType(),
                 replyTo,
+                forwardedFrom,
                 message.getCreatedAt(),
                 deliveryStatus);
     }

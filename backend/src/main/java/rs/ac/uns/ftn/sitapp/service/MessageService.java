@@ -37,8 +37,13 @@ public class MessageService {
 
     @Transactional
     public MessageResponse sendMessage(User currentUser, Long conversationId, SendMessageRequest request) {
+        if (request.getReplyToId() != null && request.getForwardedFromId() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Message cannot be both a reply and a forward");
+        }
+
         Conversation conversation = requireParticipantConversation(currentUser, conversationId);
         Message replyTo = resolveReplyTarget(conversationId, request.getReplyToId());
+        Message forwardedFrom = resolveForwardSource(currentUser, request.getForwardedFromId());
 
         Message message = Message.builder()
                 .conversation(conversation)
@@ -46,6 +51,7 @@ public class MessageService {
                 .content(request.getContent().trim())
                 .type(MessageType.TEXT)
                 .replyTo(replyTo)
+                .forwardedFrom(forwardedFrom)
                 .build();
 
         Message saved = messageRepository.save(message);
@@ -159,6 +165,22 @@ public class MessageService {
             case DELIVERED -> next == DeliveryStatus.READ;
             case READ -> false;
         };
+    }
+
+    private Message resolveForwardSource(User currentUser, Long forwardedFromId) {
+        if (forwardedFromId == null) {
+            return null;
+        }
+
+        Message sourceMessage = messageRepository.findById(forwardedFromId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Forward source not found"));
+
+        Long sourceConversationId = sourceMessage.getConversation().getId();
+        if (!conversationParticipantRepository.existsByConversationIdAndUserId(sourceConversationId, currentUser.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot forward this message");
+        }
+
+        return sourceMessage;
     }
 
     private Message resolveReplyTarget(Long conversationId, Long replyToId) {

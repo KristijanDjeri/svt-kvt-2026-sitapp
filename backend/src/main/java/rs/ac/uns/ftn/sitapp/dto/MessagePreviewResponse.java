@@ -6,14 +6,14 @@ import rs.ac.uns.ftn.sitapp.model.entity.Message;
 
 @Getter
 @AllArgsConstructor
-public class ReplyPreviewResponse {
+public class MessagePreviewResponse {
 
     private Long id;
     private UserSearchResponse sender;
     private String content;
 
-    public static ReplyPreviewResponse from(Message message) {
-        return new ReplyPreviewResponse(
+    public static MessagePreviewResponse from(Message message) {
+        return new MessagePreviewResponse(
                 message.getId(),
                 UserSearchResponse.from(message.getSender()),
                 message.getContent());

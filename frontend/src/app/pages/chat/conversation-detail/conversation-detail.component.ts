@@ -10,12 +10,13 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { MessageService } from '../../../core/services/message.service';
-import { Message, DeliveryStatus, ReplyPreview } from '../../../core/models/message.model';
+import { Message, DeliveryStatus, MessagePreview } from '../../../core/models/message.model';
+import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 
@@ -28,6 +29,7 @@ import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 })
 export class ConversationDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly messageService = inject(MessageService);
@@ -50,6 +52,10 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   sending = false;
   errorMessage = '';
   replyingTo: Message | null = null;
+  forwardingMessage: Message | null = null;
+  forwardTargets: ConversationListItem[] = [];
+  forwardTargetsLoading = false;
+  forwardSending = false;
 
   form = this.fb.nonNullable.group({
     content: ['', [Validators.required, Validators.maxLength(4000)]]
@@ -73,6 +79,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.processedIncomingIds.clear();
       this.statusUpdateInFlight.clear();
       this.replyingTo = null;
+      this.forwardingMessage = null;
+      this.forwardTargets = [];
       this.stopPolling();
       this.loadTitle();
       this.loadMessages();
@@ -222,7 +230,60 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     this.replyingTo = null;
   }
 
-  replyAuthorName(source: Message | ReplyPreview): string {
+  startForward(message: Message): void {
+    this.forwardingMessage = message;
+    this.forwardTargetsLoading = true;
+    this.forwardTargets = [];
+
+    this.conversationService.listConversations().subscribe({
+      next: (conversations) => {
+        this.forwardTargets = conversations.filter((c) => c.id !== this.conversationId);
+        this.forwardTargetsLoading = false;
+      },
+      error: () => {
+        this.errorMessage = 'Učitavanje razgovora za prosleđivanje nije uspelo';
+        this.forwardTargetsLoading = false;
+        this.forwardingMessage = null;
+      }
+    });
+  }
+
+  cancelForward(): void {
+    this.forwardingMessage = null;
+    this.forwardTargets = [];
+    this.forwardSending = false;
+  }
+
+  confirmForward(targetConversationId: number): void {
+    if (!this.forwardingMessage || this.forwardSending) {
+      return;
+    }
+
+    this.forwardSending = true;
+    this.errorMessage = '';
+
+    this.messageService
+      .sendMessage(targetConversationId, {
+        content: this.forwardingMessage.content,
+        forwardedFromId: this.forwardingMessage.id
+      })
+      .subscribe({
+        next: () => {
+          this.cancelForward();
+          this.router.navigate(['/chat', targetConversationId]);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage = getApiErrorMessage(err, 'Prosleđivanje poruke nije uspelo');
+          this.forwardSending = false;
+        }
+      });
+  }
+
+  conversationTitle(conversation: ConversationListItem): string {
+    return getConversationTitle(conversation, this.currentUserId);
+  }
+
+  replyAuthorName(source: Message | MessagePreview): string {
     return `${source.sender.firstName} ${source.sender.lastName}`;
   }
 

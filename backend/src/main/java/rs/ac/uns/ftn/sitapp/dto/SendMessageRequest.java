@@ -15,4 +15,6 @@ public class SendMessageRequest {
 
     private Long replyToId;
 
+    private Long forwardedFromId;
+
 }
