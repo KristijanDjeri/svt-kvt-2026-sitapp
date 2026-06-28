@@ -1,0 +1,25 @@
+meta {
+  name: Search Messages (K4)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages?q=test
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## K4 — Pretraga poruka u razgovoru
+
+  Vraća poruke čiji sadržaj sadrži zadati tekst (case-insensitive).
+  Parametar `q` ne može se kombinovati sa `afterId` — koristi se samo pretraga.
+}

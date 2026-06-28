@@ -28,6 +28,21 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
+            LEFT JOIN FETCH m.replyTo rt
+            LEFT JOIN FETCH rt.sender
+            LEFT JOIN FETCH m.forwardedFrom ff
+            LEFT JOIN FETCH ff.sender
+            WHERE m.conversation.id = :conversationId
+            AND LOWER(m.content) LIKE LOWER(CONCAT('%', :query, '%'))
+            ORDER BY m.createdAt ASC
+            """)
+    List<Message> searchConversationMessages(
+            @Param("conversationId") Long conversationId,
+            @Param("query") String query);
+
+    @Query("""
+            SELECT m FROM Message m
+            JOIN FETCH m.sender
             JOIN FETCH m.conversation
             WHERE m.id IN (
                 SELECT MAX(m2.id) FROM Message m2

@@ -35,8 +35,9 @@ public class MessageController {
     public List<MessageResponse> getMessages(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long conversationId,
-            @RequestParam(required = false) Long afterId) {
-        return messageService.getMessages(userDetails.getUser(), conversationId, afterId);
+            @RequestParam(required = false) Long afterId,
+            @RequestParam(required = false) String q) {
+        return messageService.getMessages(userDetails.getUser(), conversationId, afterId, q);
     }
 
     @PostMapping

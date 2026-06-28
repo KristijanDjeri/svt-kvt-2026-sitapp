@@ -71,10 +71,20 @@ public class MessageService {
     }
 
     @Transactional(readOnly = true)
-    public List<MessageResponse> getMessages(User currentUser, Long conversationId, Long afterId) {
+    public List<MessageResponse> getMessages(
+            User currentUser,
+            Long conversationId,
+            Long afterId,
+            String query) {
         requireParticipantConversation(currentUser, conversationId);
 
-        List<Message> messages = messageRepository.findConversationMessages(conversationId, afterId);
+        List<Message> messages;
+        if (query != null && !query.trim().isEmpty()) {
+            messages = messageRepository.searchConversationMessages(conversationId, query.trim());
+        } else {
+            messages = messageRepository.findConversationMessages(conversationId, afterId);
+        }
+
         return mapToResponses(messages, currentUser.getId());
     }
 

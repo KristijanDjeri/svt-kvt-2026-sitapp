@@ -1,7 +1,31 @@
 <div class="conversation">
   <header class="conversation-header">
     <h2>{{ title }}</h2>
+    <button type="button" class="search-toggle" (click)="toggleMessageSearch()" title="Pretraži poruke">
+      {{ showMessageSearch ? '✕' : '🔍' }}
+    </button>
   </header>
+
+  @if (showMessageSearch) {
+    <div class="message-search-bar">
+      <input
+        type="search"
+        [(ngModel)]="messageSearchInput"
+        (ngModelChange)="onMessageSearchInput()"
+        placeholder="Pretraži poruke..."
+        autocomplete="off"
+      />
+      @if (isSearchMode) {
+        <span class="search-status">
+          @if (searchLoading) {
+            Tražim...
+          } @else {
+            {{ messages.length }} rezultata
+          }
+        </span>
+      }
+    </div>
+  }
 
   @if (errorMessage) {
     <div class="error-banner">{{ errorMessage }}</div>
@@ -11,7 +35,11 @@
     @if (loading) {
       <p class="status">Učitavanje poruka...</p>
     } @else if (messages.length === 0) {
-      <p class="status">Nema poruka. Pošalji prvu.</p>
+      @if (isSearchMode) {
+        <p class="status">Nema poruka za „{{ activeSearchQuery }}“.</p>
+      } @else {
+        <p class="status">Nema poruka. Pošalji prvu.</p>
+      }
     } @else {
       @for (message of messages; track message.id) {
         <div class="bubble-row" [class.mine]="isMine(message)">
@@ -28,7 +56,15 @@
                 <span class="reply-text">{{ replyPreviewText(message.replyTo.content) }}</span>
               </div>
             }
-            <p class="content">{{ message.content }}</p>
+            <p class="content">
+              @for (part of contentHighlightParts(message.content); track $index) {
+                @if (part.highlight) {
+                  <mark>{{ part.text }}</mark>
+                } @else {
+                  {{ part.text }}
+                }
+              }
+            </p>
             @if (message.reactions.length > 0) {
               <div class="reactions">
                 @for (reaction of message.reactions; track reaction.emoji) {

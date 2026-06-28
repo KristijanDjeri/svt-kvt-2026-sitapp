@@ -8,9 +8,13 @@ import { Message, SendMessageRequest, DeliveryStatus } from '../models/message.m
 export class MessageService {
   private readonly http = inject(HttpClient);
 
-  getMessages(conversationId: number, afterId?: number): Observable<Message[]> {
+  getMessages(conversationId: number, afterId?: number, query?: string): Observable<Message[]> {
     let params = new HttpParams();
-    if (afterId !== undefined) {
+    const trimmedQuery = query?.trim();
+
+    if (trimmedQuery) {
+      params = params.set('q', trimmedQuery);
+    } else if (afterId !== undefined) {
       params = params.set('afterId', afterId);
     }
 
@@ -18,6 +22,10 @@ export class MessageService {
       `${environment.apiUrl}/api/conversations/${conversationId}/messages`,
       { params }
     );
+  }
+
+  searchMessages(conversationId: number, query: string): Observable<Message[]> {
+    return this.getMessages(conversationId, undefined, query);
   }
 
   sendMessage(conversationId: number, request: SendMessageRequest): Observable<Message> {

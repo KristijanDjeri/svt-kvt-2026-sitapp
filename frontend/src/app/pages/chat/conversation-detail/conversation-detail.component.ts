@@ -9,9 +9,9 @@ import {
   OnInit,
   ViewChild
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { MessageService } from '../../../core/services/message.service';
@@ -23,7 +23,7 @@ import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 @Component({
   selector: 'app-conversation-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe],
   templateUrl: './conversation-detail.component.html',
   styleUrl: './conversation-detail.component.css'
 })
@@ -38,6 +38,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLDivElement>;
 
   private routeSub?: Subscription;
+  private searchSub?: Subscription;
+  private readonly searchInput$ = new Subject<string>();
   private pollIntervalId?: ReturnType<typeof setInterval>;
   private shouldScroll = false;
   private readonly statusUpdateInFlight = new Set<number>();
@@ -58,6 +60,11 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   forwardTargetsLoading = false;
   forwardSending = false;
   reactionPickerMessageId: number | null = null;
+  showMessageSearch = false;
+  messageSearchInput = '';
+  activeSearchQuery = '';
+  isSearchMode = false;
+  searchLoading = false;
 
   readonly reactionUpdating = new Set<number>();
 
@@ -70,6 +77,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   }
 
   ngOnInit(): void {
+    this.setupMessageSearch();
+
     this.routeSub = this.route.paramMap.subscribe((params) => {
       const id = Number(params.get('conversationId'));
       if (!id) {
@@ -86,6 +95,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.forwardingMessage = null;
       this.forwardTargets = [];
       this.reactionPickerMessageId = null;
+      this.clearMessageSearch(false);
       this.stopPolling();
       this.loadTitle();
       this.loadMessages();
@@ -94,6 +104,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
+    this.searchSub?.unsubscribe();
     this.stopPolling();
   }
 
@@ -102,6 +113,43 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.scrollToBottom();
       this.shouldScroll = false;
     }
+  }
+
+  private setupMessageSearch(): void {
+    this.searchSub = this.searchInput$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap((query) => {
+          const trimmed = query.trim();
+          if (!trimmed) {
+            this.isSearchMode = false;
+            this.activeSearchQuery = '';
+            this.searchLoading = true;
+            return this.messageService.getMessages(this.conversationId);
+          }
+
+          this.isSearchMode = true;
+          this.activeSearchQuery = trimmed;
+          this.searchLoading = true;
+          this.stopPolling();
+          return this.messageService.searchMessages(this.conversationId, trimmed);
+        })
+      )
+      .subscribe({
+        next: (messages) => {
+          this.messages = messages.map((message) => this.normalizeMessage(message));
+          this.searchLoading = false;
+
+          if (!this.isSearchMode) {
+            this.startPolling();
+          }
+        },
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage = getApiErrorMessage(err, 'Pretraga poruka nije uspela');
+          this.searchLoading = false;
+        }
+      });
   }
 
   loadTitle(): void {
@@ -147,7 +195,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   }
 
   private pollMessages(): void {
-    if (!this.conversationId || this.loading) {
+    if (!this.conversationId || this.loading || this.isSearchMode) {
       return;
     }
 
@@ -304,6 +352,55 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     return `${trimmed.slice(0, maxLength)}…`;
   }
 
+  toggleMessageSearch(): void {
+    this.showMessageSearch = !this.showMessageSearch;
+    if (!this.showMessageSearch) {
+      this.clearMessageSearch();
+    }
+  }
+
+  clearMessageSearch(triggerSearch = true): void {
+    this.showMessageSearch = false;
+    this.messageSearchInput = '';
+    this.activeSearchQuery = '';
+    this.isSearchMode = false;
+
+    if (triggerSearch) {
+      this.searchInput$.next('');
+    }
+  }
+
+  onMessageSearchInput(): void {
+    this.searchInput$.next(this.messageSearchInput);
+  }
+
+  contentHighlightParts(content: string): { text: string; highlight: boolean }[] {
+    const query = this.activeSearchQuery.trim();
+    if (!this.isSearchMode || !query) {
+      return [{ text: content, highlight: false }];
+    }
+
+    const parts: { text: string; highlight: boolean }[] = [];
+    const pattern = new RegExp(this.escapeRegExp(query), 'gi');
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = pattern.exec(content)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push({ text: content.slice(lastIndex, match.index), highlight: false });
+      }
+
+      parts.push({ text: match[0], highlight: true });
+      lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < content.length) {
+      parts.push({ text: content.slice(lastIndex), highlight: false });
+    }
+
+    return parts.length > 0 ? parts : [{ text: content, highlight: false }];
+  }
+
   toggleReactionPicker(messageId: number): void {
     this.reactionPickerMessageId = this.reactionPickerMessageId === messageId ? null : messageId;
   }
@@ -398,6 +495,10 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   }
 
   private refreshMessageMetadata(): void {
+    if (this.isSearchMode) {
+      return;
+    }
+
     this.messageService.getMessages(this.conversationId).subscribe({
       next: (allMessages) => {
         const freshById = new Map(
@@ -432,6 +533,10 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       ...message,
       reactions: message.reactions ?? []
     };
+  }
+
+  private escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   private scrollToBottom(): void {
