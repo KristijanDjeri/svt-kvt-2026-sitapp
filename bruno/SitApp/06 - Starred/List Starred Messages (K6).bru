@@ -1,0 +1,24 @@
+meta {
+  name: List Starred Messages (K6)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/starred-messages
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## K6 — Lista sačuvanih poruka
+
+  Vraća poruke sortirane po `starredAt` opadajuće.
+}

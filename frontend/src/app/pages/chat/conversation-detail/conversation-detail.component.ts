@@ -15,6 +15,7 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } 
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { MessageService } from '../../../core/services/message.service';
+import { StarredMessageService } from '../../../core/services/starred-message.service';
 import { Message, DeliveryStatus, MessagePreview } from '../../../core/models/message.model';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
@@ -33,6 +34,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly messageService = inject(MessageService);
+  private readonly starredMessageService = inject(StarredMessageService);
   private readonly conversationService = inject(ConversationService);
 
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLDivElement>;
@@ -67,6 +69,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   searchLoading = false;
 
   readonly reactionUpdating = new Set<number>();
+  readonly starUpdating = new Set<number>();
 
   form = this.fb.nonNullable.group({
     content: ['', [Validators.required, Validators.maxLength(4000)]]
@@ -405,6 +408,30 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     this.reactionPickerMessageId = this.reactionPickerMessageId === messageId ? null : messageId;
   }
 
+  toggleStar(message: Message): void {
+    if (this.starUpdating.has(message.id)) {
+      return;
+    }
+
+    this.starUpdating.add(message.id);
+    this.errorMessage = '';
+
+    const request$ = message.starred
+      ? this.starredMessageService.unstarMessage(this.conversationId, message.id)
+      : this.starredMessageService.starMessage(this.conversationId, message.id);
+
+    request$.subscribe({
+      next: (updated) => {
+        this.updateMessageInList(updated);
+        this.starUpdating.delete(message.id);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = getApiErrorMessage(err, 'Ažuriranje sačuvane poruke nije uspelo');
+        this.starUpdating.delete(message.id);
+      }
+    });
+  }
+
   toggleReaction(message: Message, emoji: string): void {
     if (this.reactionUpdating.has(message.id)) {
       return;
@@ -514,7 +541,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
           return {
             ...message,
             deliveryStatus: this.isMine(message) ? fresh.deliveryStatus : message.deliveryStatus,
-            reactions: fresh.reactions
+            reactions: fresh.reactions,
+            starred: fresh.starred
           };
         });
       }
@@ -531,7 +559,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private normalizeMessage(message: Message): Message {
     return {
       ...message,
-      reactions: message.reactions ?? []
+      reactions: message.reactions ?? [],
+      starred: message.starred ?? false
     };
   }
 

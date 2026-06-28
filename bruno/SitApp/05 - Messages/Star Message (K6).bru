@@ -1,0 +1,25 @@
+meta {
+  name: Star Message (K6)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/star
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.starred: eq true
+}
+
+docs {
+  ## K6 — Označi poruku kao sačuvanu
+
+  Pokreni posle **Send Message (K4)**.
+}

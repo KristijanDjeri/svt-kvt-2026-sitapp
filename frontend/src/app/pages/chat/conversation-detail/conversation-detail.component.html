@@ -114,6 +114,16 @@
             <button
               type="button"
               class="action-btn"
+              [class.active]="message.starred"
+              [disabled]="starUpdating.has(message.id)"
+              (click)="toggleStar(message)"
+              title="{{ message.starred ? 'Ukloni sačuvanu poruku' : 'Sačuvaj poruku' }}"
+            >
+              {{ message.starred ? '★' : '☆' }}
+            </button>
+            <button
+              type="button"
+              class="action-btn"
               (click)="toggleReactionPicker(message.id)"
               title="Reaguj"
             >

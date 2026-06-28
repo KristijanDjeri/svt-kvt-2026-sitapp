@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,7 @@ import rs.ac.uns.ftn.sitapp.repository.ConversationRepository;
 import rs.ac.uns.ftn.sitapp.repository.MessageReactionRepository;
 import rs.ac.uns.ftn.sitapp.repository.MessageRepository;
 import rs.ac.uns.ftn.sitapp.repository.MessageStatusRepository;
+import rs.ac.uns.ftn.sitapp.repository.StarredMessageRepository;
 import rs.ac.uns.ftn.sitapp.repository.UserRepository;
 
 @Service
@@ -40,6 +42,7 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final MessageStatusRepository messageStatusRepository;
     private final MessageReactionRepository messageReactionRepository;
+    private final StarredMessageRepository starredMessageRepository;
     private final UserRepository userRepository;
 
     @Transactional
@@ -86,6 +89,10 @@ public class MessageService {
         }
 
         return mapToResponses(messages, currentUser.getId());
+    }
+
+    public MessageResponse toMessageResponse(Message message, Long currentUserId) {
+        return buildMessageResponse(message, currentUserId);
     }
 
     @Transactional
@@ -176,12 +183,14 @@ public class MessageService {
 
         Map<Long, DeliveryStatus> deliveryStatuses = loadDeliveryStatuses(messages, currentUserId);
         Map<Long, List<ReactionSummaryResponse>> reactions = loadReactionSummaries(messages, currentUserId);
+        Set<Long> starredMessageIds = loadStarredMessageIds(messages, currentUserId);
 
         return messages.stream()
                 .map(message -> MessageResponse.from(
                         message,
                         resolveDeliveryStatus(message, currentUserId, deliveryStatuses),
-                        reactions.getOrDefault(message.getId(), Collections.emptyList())))
+                        reactions.getOrDefault(message.getId(), Collections.emptyList()),
+                        starredMessageIds.contains(message.getId())))
                 .toList();
     }
 
@@ -210,6 +219,15 @@ public class MessageService {
         }
 
         return reactionsByMessageId;
+    }
+
+    private Set<Long> loadStarredMessageIds(List<Message> messages, Long currentUserId) {
+        List<Long> messageIds = messages.stream().map(Message::getId).toList();
+        if (messageIds.isEmpty()) {
+            return Set.of();
+        }
+
+        return starredMessageRepository.findStarredMessageIds(currentUserId, messageIds);
     }
 
     private Message requireMessageInConversation(Long conversationId, Long messageId) {

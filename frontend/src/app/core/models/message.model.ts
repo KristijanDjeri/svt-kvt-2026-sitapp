@@ -28,6 +28,7 @@ export interface Message {
   replyTo: MessagePreview | null;
   forwardedFrom: MessagePreview | null;
   reactions: ReactionSummary[];
+  starred: boolean;
   createdAt: string;
   deliveryStatus: DeliveryStatus | null;
 }

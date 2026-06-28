@@ -1,0 +1,31 @@
+<div class="starred-page">
+  <header class="page-header">
+    <h1>Sačuvane poruke</h1>
+    <p class="subtitle">Poruke koje si označio zvezdicom, sortirane po datumu čuvanja.</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="error-banner">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <p class="status">Učitavanje...</p>
+  } @else if (messages.length === 0) {
+    <p class="status">Nema sačuvanih poruka.</p>
+  } @else {
+    <ul class="starred-list">
+      @for (message of messages; track message.messageId) {
+        <li>
+          <a class="starred-item" [routerLink]="['/chat', message.conversationId]">
+            <div class="starred-item-header">
+              <span class="sender">{{ senderName(message) }}</span>
+              <span class="date">{{ message.starredAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+            <p class="content">{{ previewText(message.content) }}</p>
+            <span class="link-hint">Otvori razgovor →</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

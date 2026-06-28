@@ -23,6 +23,7 @@ import rs.ac.uns.ftn.sitapp.dto.SendMessageRequest;
 import rs.ac.uns.ftn.sitapp.dto.UpdateMessageStatusRequest;
 import rs.ac.uns.ftn.sitapp.security.CustomUserDetails;
 import rs.ac.uns.ftn.sitapp.service.MessageService;
+import rs.ac.uns.ftn.sitapp.service.StarredMessageService;
 
 @RestController
 @RequestMapping("/api/conversations/{conversationId}/messages")
@@ -30,6 +31,7 @@ import rs.ac.uns.ftn.sitapp.service.MessageService;
 public class MessageController {
 
     private final MessageService messageService;
+    private final StarredMessageService starredMessageService;
 
     @GetMapping
     public List<MessageResponse> getMessages(
@@ -86,6 +88,24 @@ public class MessageController {
                 conversationId,
                 messageId,
                 emoji);
+    }
+
+    @PostMapping("/{messageId}/star")
+    public MessageResponse starMessage(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long conversationId,
+            @PathVariable Long messageId) {
+        var message = starredMessageService.starMessage(userDetails.getUser(), conversationId, messageId);
+        return messageService.toMessageResponse(message, userDetails.getUser().getId());
+    }
+
+    @DeleteMapping("/{messageId}/star")
+    public MessageResponse unstarMessage(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long conversationId,
+            @PathVariable Long messageId) {
+        var message = starredMessageService.unstarMessage(userDetails.getUser(), conversationId, messageId);
+        return messageService.toMessageResponse(message, userDetails.getUser().getId());
     }
 
 }

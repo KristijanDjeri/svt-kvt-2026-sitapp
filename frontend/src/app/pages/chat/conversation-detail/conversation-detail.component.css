@@ -133,6 +133,10 @@
   background: rgba(0, 0, 0, 0.08);
 }
 
+.action-btn.active {
+  color: #f5a623;
+}
+
 .forward-label {
   margin: 0 0 0.35rem;
   font-size: 0.72rem;

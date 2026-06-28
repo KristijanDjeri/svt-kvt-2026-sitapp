@@ -22,21 +22,30 @@ public class MessageResponse {
     private MessagePreviewResponse replyTo;
     private MessagePreviewResponse forwardedFrom;
     private List<ReactionSummaryResponse> reactions;
+    private boolean starred;
     private Instant createdAt;
     private DeliveryStatus deliveryStatus;
 
     public static MessageResponse from(Message message) {
-        return from(message, null, Collections.emptyList());
+        return from(message, null, Collections.emptyList(), false);
     }
 
     public static MessageResponse from(Message message, DeliveryStatus deliveryStatus) {
-        return from(message, deliveryStatus, Collections.emptyList());
+        return from(message, deliveryStatus, Collections.emptyList(), false);
     }
 
     public static MessageResponse from(
             Message message,
             DeliveryStatus deliveryStatus,
             List<ReactionSummaryResponse> reactions) {
+        return from(message, deliveryStatus, reactions, false);
+    }
+
+    public static MessageResponse from(
+            Message message,
+            DeliveryStatus deliveryStatus,
+            List<ReactionSummaryResponse> reactions,
+            boolean starred) {
         MessagePreviewResponse replyTo = message.getReplyTo() != null
                 ? MessagePreviewResponse.from(message.getReplyTo())
                 : null;
@@ -53,6 +62,7 @@ public class MessageResponse {
                 replyTo,
                 forwardedFrom,
                 reactions,
+                starred,
                 message.getCreatedAt(),
                 deliveryStatus);
     }
