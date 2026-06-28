@@ -26,4 +26,8 @@ public interface GroupMemberRepository extends JpaRepository<GroupMember, Long> 
 
     boolean existsByGroupIdAndUserIdAndRole(Long groupId, Long userId, GroupMemberRole role);
 
+    long countByGroupIdAndRole(Long groupId, GroupMemberRole role);
+
+    void deleteByGroupIdAndUserId(Long groupId, Long userId);
+
 }

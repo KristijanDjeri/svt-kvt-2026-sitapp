@@ -21,4 +21,6 @@ public interface ConversationParticipantRepository extends JpaRepository<Convers
             @Param("conversationId") Long conversationId,
             @Param("userId") Long userId);
 
+    void deleteByConversationIdAndUserId(Long conversationId, Long userId);
+
 }

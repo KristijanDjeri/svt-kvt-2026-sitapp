@@ -14,17 +14,19 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationService } from '../../../core/services/conversation.service';
+import { GroupService } from '../../../core/services/group.service';
 import { MessageService } from '../../../core/services/message.service';
 import { StarredMessageService } from '../../../core/services/starred-message.service';
 import { Message, DeliveryStatus, MessagePreview } from '../../../core/models/message.model';
 import { ConversationListItem } from '../../../core/models/conversation.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
+import { GroupMembersPanelComponent } from '../group-members-panel/group-members-panel.component';
 
 @Component({
   selector: 'app-conversation-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DatePipe],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe, GroupMembersPanelComponent],
   templateUrl: './conversation-detail.component.html',
   styleUrl: './conversation-detail.component.css'
 })
@@ -36,6 +38,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private readonly messageService = inject(MessageService);
   private readonly starredMessageService = inject(StarredMessageService);
   private readonly conversationService = inject(ConversationService);
+  private readonly groupService = inject(GroupService);
 
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLDivElement>;
 
@@ -67,6 +70,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   activeSearchQuery = '';
   isSearchMode = false;
   searchLoading = false;
+  isGroupAdmin = false;
+  showGroupMembersPanel = false;
 
   readonly reactionUpdating = new Set<number>();
   readonly starUpdating = new Set<number>();
@@ -100,7 +105,10 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.reactionPickerMessageId = null;
       this.clearMessageSearch(false);
       this.stopPolling();
+      this.isGroupAdmin = false;
+      this.showGroupMembersPanel = false;
       this.loadTitle();
+      this.loadGroupAdminStatus();
       this.loadMessages();
     });
   }
@@ -164,6 +172,27 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
         }
       }
     });
+  }
+
+  loadGroupAdminStatus(): void {
+    this.groupService.getGroupByConversation(this.conversationId).subscribe({
+      next: (group) => {
+        this.isGroupAdmin =
+          group.members.find((member) => member.user.id === this.currentUserId)?.role === 'ADMIN';
+      },
+      error: () => {
+        this.isGroupAdmin = false;
+      }
+    });
+  }
+
+  openGroupMembersPanel(): void {
+    this.showGroupMembersPanel = true;
+  }
+
+  closeGroupMembersPanel(): void {
+    this.showGroupMembersPanel = false;
+    this.loadGroupAdminStatus();
   }
 
   loadMessages(): void {

@@ -22,6 +22,7 @@ import rs.ac.uns.ftn.sitapp.model.entity.User;
 import rs.ac.uns.ftn.sitapp.model.enums.ConversationType;
 import rs.ac.uns.ftn.sitapp.model.enums.GroupMemberRole;
 import rs.ac.uns.ftn.sitapp.model.enums.RegistrationStatus;
+import rs.ac.uns.ftn.sitapp.repository.ConversationParticipantRepository;
 import rs.ac.uns.ftn.sitapp.repository.ConversationRepository;
 import rs.ac.uns.ftn.sitapp.repository.GroupMemberRepository;
 import rs.ac.uns.ftn.sitapp.repository.GroupRepository;
@@ -34,6 +35,7 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
     private final ConversationRepository conversationRepository;
+    private final ConversationParticipantRepository conversationParticipantRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
 
@@ -88,6 +90,123 @@ public class GroupService {
                     .build());
         }
 
+        return toGroupResponse(group);
+    }
+
+    @Transactional(readOnly = true)
+    public GroupResponse getGroupByConversationId(User currentUser, Long conversationId) {
+        Group group = groupRepository.findByConversationId(conversationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupa nije pronađena"));
+
+        requireGroupMember(group, currentUser);
+        return toGroupResponse(group);
+    }
+
+    @Transactional
+    public GroupResponse addMember(User currentUser, Long groupId, Long userId) {
+        Group group = requireGroup(groupId);
+        requireGroupAdmin(group, currentUser);
+
+        if (groupMemberRepository.existsByGroupIdAndUserId(groupId, userId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Korisnik je već član grupe");
+        }
+
+        User newMember = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Korisnik nije pronađen"));
+
+        if (newMember.getRegistrationStatus() != RegistrationStatus.APPROVED || newMember.isBlocked()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Korisnik nije dostupno");
+        }
+
+        groupMemberRepository.save(GroupMember.builder()
+                .group(group)
+                .user(newMember)
+                .role(GroupMemberRole.MEMBER)
+                .build());
+
+        conversationParticipantRepository.save(ConversationParticipant.builder()
+                .conversation(group.getConversation())
+                .user(newMember)
+                .build());
+
+        return toGroupResponse(group);
+    }
+
+    @Transactional
+    public GroupResponse removeMember(User currentUser, Long groupId, Long targetUserId) {
+        Group group = requireGroup(groupId);
+        requireGroupAdmin(group, currentUser);
+
+        GroupMember target = groupMemberRepository.findByGroupIdAndUserId(groupId, targetUserId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Član nije pronađen"));
+
+        if (target.getRole() == GroupMemberRole.ADMIN) {
+            ensureMoreThanOneAdmin(groupId);
+        }
+
+        groupMemberRepository.delete(target);
+        conversationParticipantRepository.deleteByConversationIdAndUserId(
+                group.getConversation().getId(),
+                targetUserId);
+
+        return toGroupResponse(group);
+    }
+
+    @Transactional
+    public GroupResponse updateMemberRole(
+            User currentUser,
+            Long groupId,
+            Long targetUserId,
+            GroupMemberRole newRole) {
+        Group group = requireGroup(groupId);
+        requireGroupAdmin(group, currentUser);
+
+        GroupMember target = groupMemberRepository.findByGroupIdAndUserId(groupId, targetUserId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Član nije pronađen"));
+
+        if (target.getRole() == newRole) {
+            return toGroupResponse(group);
+        }
+
+        if (target.getRole() == GroupMemberRole.ADMIN && newRole == GroupMemberRole.MEMBER) {
+            ensureMoreThanOneAdmin(groupId);
+        }
+
+        target.setRole(newRole);
+        groupMemberRepository.save(target);
+
+        return toGroupResponse(group);
+    }
+
+    private Group requireGroup(Long groupId) {
+        return groupRepository.findById(groupId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupa nije pronađena"));
+    }
+
+    private void requireGroupMember(Group group, User user) {
+        if (!groupMemberRepository.existsByGroupIdAndUserId(group.getId(), user.getId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupa nije pronađena");
+        }
+    }
+
+    private void requireGroupAdmin(Group group, User user) {
+        if (!groupMemberRepository.existsByGroupIdAndUserIdAndRole(
+                group.getId(),
+                user.getId(),
+                GroupMemberRole.ADMIN)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Samo administrator grupe može ovu akciju");
+        }
+    }
+
+    private void ensureMoreThanOneAdmin(Long groupId) {
+        if (groupMemberRepository.countByGroupIdAndRole(groupId, GroupMemberRole.ADMIN) <= 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Grupa mora imati bar jednog administratora");
+        }
+    }
+
+    private GroupResponse toGroupResponse(Group group) {
         return GroupResponse.from(group, groupMemberRepository.findByGroupId(group.getId()));
     }
 

@@ -1,0 +1,88 @@
+<div class="modal-backdrop" (click)="close()">
+  <div class="members-panel" (click)="$event.stopPropagation()">
+    <header class="panel-header">
+      <h3>Članovi grupe</h3>
+      <button type="button" class="panel-close" (click)="close()">✕</button>
+    </header>
+
+    @if (loading) {
+      <p class="status">Učitavanje...</p>
+    } @else if (group) {
+      <section class="add-member" [formGroup]="form">
+        <label>
+          Dodaj člana
+          <div class="search-row">
+            <input
+              type="text"
+              formControlName="memberQuery"
+              placeholder="Pretraži korisnike..."
+              autocomplete="off"
+            />
+            <button type="button" (click)="searchMembers()" [disabled]="searching || actionInFlight">
+              {{ searching ? '...' : 'Traži' }}
+            </button>
+          </div>
+        </label>
+
+        @if (searchResults.length > 0) {
+          <ul class="search-results">
+            @for (user of searchResults; track user.id) {
+              <li>
+                <span>{{ memberLabel(user) }}</span>
+                <button type="button" (click)="addMember(user)" [disabled]="actionInFlight">+</button>
+              </li>
+            }
+          </ul>
+        } @else if (hasSearched && !searching) {
+          <p class="hint">Nema rezultata.</p>
+        }
+      </section>
+
+      <ul class="member-list">
+        @for (member of group.members; track member.user.id) {
+          <li>
+            <div class="member-info">
+              <span class="member-name">{{ memberLabel(member.user) }}</span>
+              <span class="member-role" [class.admin]="member.role === 'ADMIN'">
+                {{ roleLabel(member.role) }}
+              </span>
+            </div>
+            <div class="member-actions">
+              @if (member.role === 'MEMBER') {
+                <button
+                  type="button"
+                  class="action-btn promote"
+                  [disabled]="actionInFlight"
+                  (click)="promoteMember(member)"
+                >
+                  Admin
+                </button>
+              } @else if (canDemote(member)) {
+                <button
+                  type="button"
+                  class="action-btn demote"
+                  [disabled]="actionInFlight"
+                  (click)="demoteMember(member)"
+                >
+                  Ukloni admin
+                </button>
+              }
+              <button
+                type="button"
+                class="action-btn remove"
+                [disabled]="actionInFlight || !canRemoveMember(member)"
+                (click)="removeMember(member)"
+              >
+                Ukloni
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+  </div>
+</div>
