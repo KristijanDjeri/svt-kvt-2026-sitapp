@@ -6,16 +6,26 @@ import { filter, Subscription } from 'rxjs';
 import { ConversationService } from '../../../core/services/conversation.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConversationListItem } from '../../../core/models/conversation.model';
-import { getConversationTitle } from '../../../core/utils/conversation.utils';
+import { getConversationTitle, getGroupInitials } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { UserSearchComponent } from '../user-search/user-search.component';
+import { CreateGroupComponent } from '../create-group/create-group.component';
 import { UserSummary } from '../../../core/models/conversation.model';
 import { ProfilePictureComponent } from '../../../shared/profile-picture/profile-picture.component';
+import { GroupPictureComponent } from '../../../shared/group-picture/group-picture.component';
 
 @Component({
   selector: 'app-conversation-list',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, DatePipe, UserSearchComponent, ProfilePictureComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    DatePipe,
+    UserSearchComponent,
+    CreateGroupComponent,
+    ProfilePictureComponent,
+    GroupPictureComponent
+  ],
   templateUrl: './conversation-list.component.html',
   styleUrl: './conversation-list.component.css'
 })
@@ -31,6 +41,7 @@ export class ConversationListComponent implements OnInit, OnDestroy {
   loading = false;
   errorMessage = '';
   showSearch = false;
+  showCreateGroup = false;
 
   private readonly refreshIntervalMs = 5000;
 
@@ -83,11 +94,19 @@ export class ConversationListComponent implements OnInit, OnDestroy {
   }
 
   avatarUrl(conversation: ConversationListItem): string | null {
+    if (conversation.type === 'GROUP') {
+      return conversation.group?.picture ?? null;
+    }
+
     const other = this.otherParticipant(conversation);
     return other?.profilePicture ?? null;
   }
 
   avatarInitials(conversation: ConversationListItem): string {
+    if (conversation.type === 'GROUP' && conversation.group) {
+      return getGroupInitials(conversation.group.name);
+    }
+
     const other = this.otherParticipant(conversation);
     if (!other) {
       return '?';
@@ -104,7 +123,26 @@ export class ConversationListComponent implements OnInit, OnDestroy {
 
   onConversationStarted(conversationId: number): void {
     this.showSearch = false;
+    this.showCreateGroup = false;
     this.loadConversations(true);
     this.router.navigate(['/chat', conversationId]);
+  }
+
+  toggleSearch(): void {
+    this.showSearch = !this.showSearch;
+    if (this.showSearch) {
+      this.showCreateGroup = false;
+    }
+  }
+
+  toggleCreateGroup(): void {
+    this.showCreateGroup = !this.showCreateGroup;
+    if (this.showCreateGroup) {
+      this.showSearch = false;
+    }
+  }
+
+  isGroupConversation(conversation: ConversationListItem): boolean {
+    return conversation.type === 'GROUP';
   }
 }

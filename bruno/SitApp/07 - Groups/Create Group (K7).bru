@@ -1,0 +1,40 @@
+meta {
+  name: Create Group (K7)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/groups
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+body:multipart-form {
+  name: Test grupa
+  description: Opis test grupe
+  memberIds: {{participantId}}
+}
+
+assert {
+  res.status: eq 201
+  res.body.conversationId: isNumber
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.conversationId) {
+    bru.setEnvVar("conversationId", String(body.conversationId));
+  }
+}
+
+docs {
+  ## K7 — Kreiranje grupe
+
+  Postavi `participantId` na ID drugog korisnika pre pokretanja.
+  Kreator automatski postaje admin grupe.
+}

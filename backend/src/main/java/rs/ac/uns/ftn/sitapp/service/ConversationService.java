@@ -15,12 +15,14 @@ import rs.ac.uns.ftn.sitapp.dto.ConversationListItemResponse;
 import rs.ac.uns.ftn.sitapp.dto.ConversationResponse;
 import rs.ac.uns.ftn.sitapp.model.entity.Conversation;
 import rs.ac.uns.ftn.sitapp.model.entity.ConversationParticipant;
+import rs.ac.uns.ftn.sitapp.model.entity.Group;
 import rs.ac.uns.ftn.sitapp.model.entity.Message;
 import rs.ac.uns.ftn.sitapp.model.entity.User;
 import rs.ac.uns.ftn.sitapp.model.enums.ConversationType;
 import rs.ac.uns.ftn.sitapp.model.enums.DeliveryStatus;
 import rs.ac.uns.ftn.sitapp.model.enums.RegistrationStatus;
 import rs.ac.uns.ftn.sitapp.repository.ConversationRepository;
+import rs.ac.uns.ftn.sitapp.repository.GroupRepository;
 import rs.ac.uns.ftn.sitapp.repository.MessageRepository;
 import rs.ac.uns.ftn.sitapp.repository.MessageStatusRepository;
 import rs.ac.uns.ftn.sitapp.repository.UserRepository;
@@ -30,6 +32,7 @@ import rs.ac.uns.ftn.sitapp.repository.UserRepository;
 public class ConversationService {
 
     private final ConversationRepository conversationRepository;
+    private final GroupRepository groupRepository;
     private final MessageRepository messageRepository;
     private final MessageStatusRepository messageStatusRepository;
     private final UserRepository userRepository;
@@ -62,11 +65,15 @@ public class ConversationService {
                         row -> (Long) row[0],
                         row -> (Long) row[1]));
 
+        Map<Long, Group> groupsByConversationId = groupRepository.findByConversationIdIn(conversationIds).stream()
+                .collect(Collectors.toMap(group -> group.getConversation().getId(), group -> group));
+
         return conversations.stream()
                 .map(conversation -> ConversationListItemResponse.from(
                         conversation,
                         lastMessages.get(conversation.getId()),
-                        unreadCounts.getOrDefault(conversation.getId(), 0L)))
+                        unreadCounts.getOrDefault(conversation.getId(), 0L),
+                        groupsByConversationId.get(conversation.getId())))
                 .toList();
     }
 

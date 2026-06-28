@@ -22,14 +22,34 @@ public class FileStorageService {
             "image/webp");
 
     private final Path profilePicturesDir;
+    private final Path groupPicturesDir;
 
-    public FileStorageService(@Value("${sitapp.upload.profile-pictures-dir}") String profilePicturesDir) {
+    public FileStorageService(
+            @Value("${sitapp.upload.profile-pictures-dir}") String profilePicturesDir,
+            @Value("${sitapp.upload.group-pictures-dir}") String groupPicturesDir) {
         this.profilePicturesDir = Path.of(profilePicturesDir);
+        this.groupPicturesDir = Path.of(groupPicturesDir);
     }
 
     public String storeProfilePicture(MultipartFile file) {
+        return storeImage(file, profilePicturesDir, true);
+    }
+
+    public String storeGroupPicture(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profilna slika je obavezna");
+            return null;
+        }
+
+        return storeImage(file, groupPicturesDir, true);
+    }
+
+    private String storeImage(MultipartFile file, Path targetDir, boolean required) {
+        if (file == null || file.isEmpty()) {
+            if (required) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Slika je obavezna");
+            }
+
+            return null;
         }
 
         String contentType = file.getContentType();
@@ -47,23 +67,31 @@ public class FileStorageService {
         String filename = UUID.randomUUID() + extension;
 
         try {
-            Files.createDirectories(profilePicturesDir);
-            Path target = profilePicturesDir.resolve(filename);
+            Files.createDirectories(targetDir);
+            Path target = targetDir.resolve(filename);
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
             return filename;
         } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Čuvanje profilne slike nije uspelo");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Čuvanje slike nije uspelo");
         }
     }
 
     public Path resolveProfilePicture(String filename) {
+        return resolveStoredImage(filename, profilePicturesDir);
+    }
+
+    public Path resolveGroupPicture(String filename) {
+        return resolveStoredImage(filename, groupPicturesDir);
+    }
+
+    private Path resolveStoredImage(String filename, Path baseDir) {
         if (filename == null || filename.isBlank() || filename.contains("..") || filename.contains("/")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Neispravno ime fajla");
         }
 
-        Path file = profilePicturesDir.resolve(filename).normalize();
-        if (!file.startsWith(profilePicturesDir.normalize()) || !Files.exists(file)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Profilna slika nije pronađena");
+        Path file = baseDir.resolve(filename).normalize();
+        if (!file.startsWith(baseDir.normalize()) || !Files.exists(file)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Slika nije pronađena");
         }
 
         return file;

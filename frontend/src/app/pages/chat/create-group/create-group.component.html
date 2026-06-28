@@ -1,0 +1,60 @@
+<form class="create-group" [formGroup]="form" (ngSubmit)="createGroup()">
+  <label>
+    Naziv grupe
+    <input type="text" formControlName="name" autocomplete="off" />
+  </label>
+
+  <label>
+    Opis (opciono)
+    <textarea rows="2" formControlName="description"></textarea>
+  </label>
+
+  <label>
+    Slika grupe (opciono)
+    <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPictureSelected($event)" />
+  </label>
+
+  <div class="member-search">
+    <label>
+      Dodaj članove
+      <div class="search-row">
+        <input type="text" formControlName="memberQuery" placeholder="Pretraži korisnike..." autocomplete="off" />
+        <button type="button" (click)="searchMembers()" [disabled]="searching">
+          {{ searching ? '...' : 'Traži' }}
+        </button>
+      </div>
+    </label>
+
+    @if (selectedMembers.length > 0) {
+      <ul class="selected-members">
+        @for (member of selectedMembers; track member.id) {
+          <li>
+            <span>{{ memberLabel(member) }}</span>
+            <button type="button" (click)="removeMember(member.id)">✕</button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (searchResults.length > 0) {
+      <ul class="search-results">
+        @for (user of searchResults; track user.id) {
+          <li>
+            <span>{{ memberLabel(user) }}</span>
+            <button type="button" (click)="addMember(user)">+</button>
+          </li>
+        }
+      </ul>
+    } @else if (hasSearched && !searching) {
+      <p class="hint">Nema rezultata.</p>
+    }
+  </div>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  <button type="submit" class="btn-create" [disabled]="creating">
+    {{ creating ? 'Kreiranje...' : 'Kreiraj grupu' }}
+  </button>
+</form>

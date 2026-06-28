@@ -1,3 +1,5 @@
+import { GroupSummary } from './group.model';
+
 export type ConversationType = 'DIRECT' | 'GROUP';
 
 export interface UserSummary {
@@ -24,6 +26,7 @@ export interface ConversationListItem {
   participants: UserSummary[];
   lastMessage: LastMessagePreview | null;
   unreadCount: number;
+  group: GroupSummary | null;
 }
 
 export interface ConversationResponse {

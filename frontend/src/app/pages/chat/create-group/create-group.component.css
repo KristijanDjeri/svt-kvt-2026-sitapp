@@ -1,0 +1,104 @@
+.create-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.create-group label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.create-group input[type='text'],
+.create-group textarea {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-row input {
+  flex: 1;
+}
+
+.search-row button,
+.selected-members button,
+.search-results button,
+.btn-create {
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.search-row button {
+  padding: 0.5rem 0.75rem;
+  background: #e8f5e9;
+  color: #128c7e;
+}
+
+.selected-members,
+.search-results {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+}
+
+.selected-members li,
+.search-results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+
+.selected-members button,
+.search-results button {
+  width: 1.6rem;
+  height: 1.6rem;
+  background: #f0f2f5;
+  color: #444;
+}
+
+.hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: #667;
+  font-weight: 400;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.btn-create {
+  padding: 0.6rem 0.85rem;
+  background: #128c7e;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.btn-create:disabled,
+.search-row button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

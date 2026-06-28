@@ -1,12 +1,21 @@
 <div class="list-header">
   <h2>Razgovori</h2>
-  <button type="button" class="btn-new" (click)="showSearch = !showSearch">
-    {{ showSearch ? 'Zatvori' : '+ Novi' }}
-  </button>
+  <div class="header-actions">
+    <button type="button" class="btn-new" (click)="toggleSearch()">
+      {{ showSearch ? 'Zatvori' : '+ Novi' }}
+    </button>
+    <button type="button" class="btn-new btn-group" (click)="toggleCreateGroup()">
+      {{ showCreateGroup ? 'Zatvori' : '+ Grupa' }}
+    </button>
+  </div>
 </div>
 
 @if (showSearch) {
   <app-user-search (conversationStarted)="onConversationStarted($event)" />
+}
+
+@if (showCreateGroup) {
+  <app-create-group (groupCreated)="onConversationStarted($event)" />
 }
 
 @if (loading) {
@@ -26,11 +35,19 @@
         >
           <div class="avatar">
             @if (avatarUrl(conversation); as filename) {
-              <app-profile-picture
-                [filename]="filename"
-                [alt]="title(conversation)"
-                [initials]="avatarInitials(conversation)"
-              />
+              @if (isGroupConversation(conversation)) {
+                <app-group-picture
+                  [filename]="filename"
+                  [alt]="title(conversation)"
+                  [initials]="avatarInitials(conversation)"
+                />
+              } @else {
+                <app-profile-picture
+                  [filename]="filename"
+                  [alt]="title(conversation)"
+                  [initials]="avatarInitials(conversation)"
+                />
+              }
             } @else {
               <span class="avatar-fallback">{{ avatarInitials(conversation) }}</span>
             }

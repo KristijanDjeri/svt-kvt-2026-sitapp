@@ -4,13 +4,21 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import rs.ac.uns.ftn.sitapp.model.entity.GroupMember;
 import rs.ac.uns.ftn.sitapp.model.enums.GroupMemberRole;
 
 public interface GroupMemberRepository extends JpaRepository<GroupMember, Long> {
 
-    List<GroupMember> findByGroupId(Long groupId);
+    @Query("""
+            SELECT gm FROM GroupMember gm
+            JOIN FETCH gm.user
+            WHERE gm.group.id = :groupId
+            ORDER BY gm.role DESC, gm.user.firstName ASC, gm.user.lastName ASC
+            """)
+    List<GroupMember> findByGroupId(@Param("groupId") Long groupId);
 
     Optional<GroupMember> findByGroupIdAndUserId(Long groupId, Long userId);
 

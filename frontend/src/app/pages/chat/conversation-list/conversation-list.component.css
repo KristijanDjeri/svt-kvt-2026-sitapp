@@ -7,6 +7,11 @@
   border-bottom: 1px solid #ddd;
 }
 
+.header-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
 .btn-new {
   padding: 0.35rem 0.65rem;
   background: #128c7e;
@@ -15,6 +20,10 @@
   border-radius: 4px;
   font-size: 0.85rem;
   cursor: pointer;
+}
+
+.btn-group {
+  background: #0d6e63;
 }
 
 .list-header h2 {

@@ -6,6 +6,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import rs.ac.uns.ftn.sitapp.model.entity.Conversation;
+import rs.ac.uns.ftn.sitapp.model.entity.Group;
 import rs.ac.uns.ftn.sitapp.model.entity.Message;
 import rs.ac.uns.ftn.sitapp.model.enums.ConversationType;
 
@@ -20,11 +21,13 @@ public class ConversationListItemResponse {
     private List<UserSearchResponse> participants;
     private LastMessagePreview lastMessage;
     private long unreadCount;
+    private GroupSummaryResponse group;
 
     public static ConversationListItemResponse from(
             Conversation conversation,
             Message lastMessage,
-            long unreadCount) {
+            long unreadCount,
+            Group group) {
         List<UserSearchResponse> participants = conversation.getParticipants().stream()
                 .map(participant -> UserSearchResponse.from(participant.getUser()))
                 .toList();
@@ -36,7 +39,8 @@ public class ConversationListItemResponse {
                 conversation.getLastMessageAt(),
                 participants,
                 lastMessage != null ? LastMessagePreview.from(lastMessage) : null,
-                unreadCount);
+                unreadCount,
+                group != null ? GroupSummaryResponse.from(group) : null);
     }
 
 }
