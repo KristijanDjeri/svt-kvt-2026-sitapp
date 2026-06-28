@@ -8,11 +8,12 @@ import { UserService } from '../../core/services/user.service';
 import { PendingRegistration } from '../../core/models/pending-registration.model';
 import { UserSummary } from '../../core/models/conversation.model';
 import { getApiErrorMessage } from '../../core/utils/api-error.utils';
+import { AdminAnalyticsComponent } from './admin-analytics/admin-analytics.component';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, AdminAnalyticsComponent],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.css'
 })

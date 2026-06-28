@@ -1,0 +1,122 @@
+<section class="section analytics-section">
+  <h2>Analitika sistema (A3)</h2>
+  <p class="hint">
+    Statistika za izabrani vremenski opseg: korisnici, poruke, grupe i top liste.
+  </p>
+
+  <form class="analytics-filters" [formGroup]="form" (ngSubmit)="loadAnalytics()">
+    <label>
+      Od
+      <input type="date" formControlName="from" />
+    </label>
+
+    <label>
+      Do
+      <input type="date" formControlName="to" />
+    </label>
+
+    <label>
+      Nivo
+      <select formControlName="granularity">
+        @for (option of granularityOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+
+    <button type="submit" [disabled]="loading">
+      {{ loading ? 'Učitavanje...' : 'Prikaži' }}
+    </button>
+  </form>
+
+  @if (errorMessage) {
+    <div class="error-banner">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <p class="status">Učitavanje analitike...</p>
+  } @else if (analytics) {
+    <div class="summary-grid">
+      <article class="summary-card">
+        <span class="summary-label">Registrovani korisnici</span>
+        <strong>{{ analytics.summary.registeredUsers }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Aktivni korisnici</span>
+        <strong>{{ analytics.summary.activeUsers }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Poruke (tekst + glas)</span>
+        <strong>{{ analytics.summary.totalMessages }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Kreirane grupe</span>
+        <strong>{{ analytics.summary.groupsCreated }}</strong>
+      </article>
+    </div>
+
+    <div class="chart-card">
+      <h3>Trend po periodima</h3>
+      @if (analytics.timeSeries.length === 0) {
+        <p class="status">Nema podataka za izabrani opseg.</p>
+      } @else {
+        <div class="chart-wrap">
+          <canvas #activityChart></canvas>
+        </div>
+      }
+    </div>
+
+    <div class="top-lists">
+      <div class="top-card">
+        <h3>Top korisnici po porukama</h3>
+        @if (analytics.topUsers.length === 0) {
+          <p class="status">Nema podataka.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Korisnik</th>
+                <th>Poruke</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of analytics.topUsers; track user.userId) {
+                <tr>
+                  <td>
+                    <strong>{{ user.username }}</strong>
+                    <div class="sub">{{ user.firstName }} {{ user.lastName }}</div>
+                  </td>
+                  <td>{{ user.messageCount }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="top-card">
+        <h3>Top grupe po porukama</h3>
+        @if (analytics.topGroups.length === 0) {
+          <p class="status">Nema podataka.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Grupa</th>
+                <th>Poruke</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (group of analytics.topGroups; track group.groupId) {
+                <tr>
+                  <td>{{ group.name }}</td>
+                  <td>{{ group.messageCount }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  }
+</section>

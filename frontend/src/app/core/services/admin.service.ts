@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -6,6 +6,7 @@ import { AdminActionResponse } from '../models/admin-action.model';
 import { BlockUserRequest } from '../models/block-user-request.model';
 import { PendingRegistration } from '../models/pending-registration.model';
 import { UserSummary } from '../models/conversation.model';
+import { AnalyticsGranularity, AnalyticsResponse } from '../models/analytics.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -40,5 +41,18 @@ export class AdminService {
       `${environment.apiUrl}/api/admin/users/${userId}/block`,
       request
     );
+  }
+
+  getAnalytics(
+    from: string,
+    to: string,
+    granularity: AnalyticsGranularity
+  ): Observable<AnalyticsResponse> {
+    const params = new HttpParams()
+      .set('from', from)
+      .set('to', to)
+      .set('granularity', granularity);
+
+    return this.http.get<AnalyticsResponse>(`${environment.apiUrl}/api/admin/analytics`, { params });
   }
 }
