@@ -1,0 +1,38 @@
+meta {
+  name: Send Forward Message (K4)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "content": "Prosleđena poruka.",
+    "forwardedFromId": {{messageId}}
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.type: eq TEXT
+  res.body.forwardedFrom.id: eq {{messageId}}
+}
+
+docs {
+  ## K4 — Forward poruke
+
+  Poruka se prosleđuje u **trenutni** razgovor (`conversationId`).
+  Korisnik mora biti učesnik i u izvornom razgovoru (gde je originalna poruka).
+
+  Za test: pošalji poruku u razgovor A, zatim u razgovoru B prosledi tu poruku
+  (promeni `conversationId` i `forwardedFromId` ručno ili kroz UI).
+}

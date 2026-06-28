@@ -13,4 +13,8 @@ public class SendMessageRequest {
     @Size(max = 4000)
     private String content;
 
+    private Long replyToId;
+
+    private Long forwardedFromId;
+
 }

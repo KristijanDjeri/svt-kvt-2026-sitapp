@@ -1,5 +1,8 @@
 package rs.ac.uns.ftn.sitapp.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -11,16 +14,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
 import rs.ac.uns.ftn.sitapp.dto.MessageResponse;
+import rs.ac.uns.ftn.sitapp.dto.ReactionSummaryResponse;
 import rs.ac.uns.ftn.sitapp.dto.SendMessageRequest;
 import rs.ac.uns.ftn.sitapp.dto.UpdateMessageStatusRequest;
 import rs.ac.uns.ftn.sitapp.model.entity.Conversation;
 import rs.ac.uns.ftn.sitapp.model.entity.Message;
+import rs.ac.uns.ftn.sitapp.model.entity.MessageReaction;
 import rs.ac.uns.ftn.sitapp.model.entity.MessageStatus;
 import rs.ac.uns.ftn.sitapp.model.entity.User;
 import rs.ac.uns.ftn.sitapp.model.enums.DeliveryStatus;
 import rs.ac.uns.ftn.sitapp.model.enums.MessageType;
 import rs.ac.uns.ftn.sitapp.repository.ConversationParticipantRepository;
 import rs.ac.uns.ftn.sitapp.repository.ConversationRepository;
+import rs.ac.uns.ftn.sitapp.repository.MessageReactionRepository;
 import rs.ac.uns.ftn.sitapp.repository.MessageRepository;
 import rs.ac.uns.ftn.sitapp.repository.MessageStatusRepository;
 import rs.ac.uns.ftn.sitapp.repository.UserRepository;
@@ -33,17 +39,26 @@ public class MessageService {
     private final ConversationParticipantRepository conversationParticipantRepository;
     private final MessageRepository messageRepository;
     private final MessageStatusRepository messageStatusRepository;
+    private final MessageReactionRepository messageReactionRepository;
     private final UserRepository userRepository;
 
     @Transactional
     public MessageResponse sendMessage(User currentUser, Long conversationId, SendMessageRequest request) {
+        if (request.getReplyToId() != null && request.getForwardedFromId() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Message cannot be both a reply and a forward");
+        }
+
         Conversation conversation = requireParticipantConversation(currentUser, conversationId);
+        Message replyTo = resolveReplyTarget(conversationId, request.getReplyToId());
+        Message forwardedFrom = resolveForwardSource(currentUser, request.getForwardedFromId());
 
         Message message = Message.builder()
                 .conversation(conversation)
                 .sender(currentUser)
                 .content(request.getContent().trim())
                 .type(MessageType.TEXT)
+                .replyTo(replyTo)
+                .forwardedFrom(forwardedFrom)
                 .build();
 
         Message saved = messageRepository.save(message);
@@ -60,13 +75,52 @@ public class MessageService {
         requireParticipantConversation(currentUser, conversationId);
 
         List<Message> messages = messageRepository.findConversationMessages(conversationId, afterId);
-        Map<Long, DeliveryStatus> deliveryStatuses = loadDeliveryStatuses(messages, currentUser.getId());
+        return mapToResponses(messages, currentUser.getId());
+    }
 
-        return messages.stream()
-                .map(message -> MessageResponse.from(
-                        message,
-                        resolveDeliveryStatus(message, currentUser.getId(), deliveryStatuses)))
-                .toList();
+    @Transactional
+    public MessageResponse addReaction(
+            User currentUser,
+            Long conversationId,
+            Long messageId,
+            String emoji) {
+        requireParticipantConversation(currentUser, conversationId);
+        Message message = requireMessageInConversation(conversationId, messageId);
+        String normalizedEmoji = emoji.trim();
+
+        if (messageReactionRepository
+                .findByMessageIdAndUserIdAndEmoji(messageId, currentUser.getId(), normalizedEmoji)
+                .isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reaction already exists");
+        }
+
+        MessageReaction reaction = MessageReaction.builder()
+                .message(message)
+                .user(currentUser)
+                .emoji(normalizedEmoji)
+                .build();
+        messageReactionRepository.save(reaction);
+
+        return buildMessageResponse(message, currentUser.getId());
+    }
+
+    @Transactional
+    public MessageResponse removeReaction(
+            User currentUser,
+            Long conversationId,
+            Long messageId,
+            String emoji) {
+        requireParticipantConversation(currentUser, conversationId);
+        Message message = requireMessageInConversation(conversationId, messageId);
+        String normalizedEmoji = emoji.trim();
+
+        MessageReaction reaction = messageReactionRepository
+                .findByMessageIdAndUserIdAndEmoji(messageId, currentUser.getId(), normalizedEmoji)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reaction not found"));
+
+        messageReactionRepository.delete(reaction);
+
+        return buildMessageResponse(message, currentUser.getId());
     }
 
     @Transactional
@@ -102,7 +156,61 @@ public class MessageService {
         messageStatus.setStatus(request.getStatus());
         messageStatusRepository.save(messageStatus);
 
-        return MessageResponse.from(message, messageStatus.getStatus());
+        return buildMessageResponse(message, currentUser.getId());
+    }
+
+    private List<MessageResponse> mapToResponses(List<Message> messages, Long currentUserId) {
+        if (messages.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, DeliveryStatus> deliveryStatuses = loadDeliveryStatuses(messages, currentUserId);
+        Map<Long, List<ReactionSummaryResponse>> reactions = loadReactionSummaries(messages, currentUserId);
+
+        return messages.stream()
+                .map(message -> MessageResponse.from(
+                        message,
+                        resolveDeliveryStatus(message, currentUserId, deliveryStatuses),
+                        reactions.getOrDefault(message.getId(), Collections.emptyList())))
+                .toList();
+    }
+
+    private MessageResponse buildMessageResponse(Message message, Long currentUserId) {
+        return mapToResponses(List.of(message), currentUserId).get(0);
+    }
+
+    private Map<Long, List<ReactionSummaryResponse>> loadReactionSummaries(
+            List<Message> messages,
+            Long currentUserId) {
+        List<Long> messageIds = messages.stream().map(Message::getId).toList();
+        if (messageIds.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<Long, List<ReactionSummaryResponse>> reactionsByMessageId = new HashMap<>();
+        for (Object[] row : messageReactionRepository.findReactionSummariesByMessageIds(messageIds, currentUserId)) {
+            Long messageId = (Long) row[0];
+            String reactionEmoji = (String) row[1];
+            long count = (Long) row[2];
+            boolean reactedByCurrentUser = ((Number) row[3]).longValue() > 0;
+
+            reactionsByMessageId
+                    .computeIfAbsent(messageId, ignored -> new ArrayList<>())
+                    .add(new ReactionSummaryResponse(reactionEmoji, count, reactedByCurrentUser));
+        }
+
+        return reactionsByMessageId;
+    }
+
+    private Message requireMessageInConversation(Long conversationId, Long messageId) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
+
+        if (!message.getConversation().getId().equals(conversationId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found");
+        }
+
+        return message;
     }
 
     private void createInitialStatuses(Message message, Long conversationId, Long senderId) {
@@ -157,6 +265,37 @@ public class MessageService {
             case DELIVERED -> next == DeliveryStatus.READ;
             case READ -> false;
         };
+    }
+
+    private Message resolveForwardSource(User currentUser, Long forwardedFromId) {
+        if (forwardedFromId == null) {
+            return null;
+        }
+
+        Message sourceMessage = messageRepository.findById(forwardedFromId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Forward source not found"));
+
+        Long sourceConversationId = sourceMessage.getConversation().getId();
+        if (!conversationParticipantRepository.existsByConversationIdAndUserId(sourceConversationId, currentUser.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot forward this message");
+        }
+
+        return sourceMessage;
+    }
+
+    private Message resolveReplyTarget(Long conversationId, Long replyToId) {
+        if (replyToId == null) {
+            return null;
+        }
+
+        Message replyTarget = messageRepository.findById(replyToId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reply target not found"));
+
+        if (!replyTarget.getConversation().getId().equals(conversationId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reply target is not in this conversation");
+        }
+
+        return replyTarget;
     }
 
     private Conversation requireParticipantConversation(User currentUser, Long conversationId) {

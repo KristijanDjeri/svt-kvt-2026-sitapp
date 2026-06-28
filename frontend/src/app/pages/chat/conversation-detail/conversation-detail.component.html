@@ -19,7 +19,46 @@
             @if (!isMine(message)) {
               <p class="sender-name">{{ message.sender.firstName }} {{ message.sender.lastName }}</p>
             }
+            @if (message.forwardedFrom) {
+              <p class="forward-label">Prosleđeno · {{ replyAuthorName(message.forwardedFrom) }}</p>
+            }
+            @if (message.replyTo) {
+              <div class="reply-quote">
+                <span class="reply-author">{{ replyAuthorName(message.replyTo) }}</span>
+                <span class="reply-text">{{ replyPreviewText(message.replyTo.content) }}</span>
+              </div>
+            }
             <p class="content">{{ message.content }}</p>
+            @if (message.reactions.length > 0) {
+              <div class="reactions">
+                @for (reaction of message.reactions; track reaction.emoji) {
+                  <button
+                    type="button"
+                    class="reaction-chip"
+                    [class.active]="reaction.reactedByCurrentUser"
+                    [disabled]="reactionUpdating.has(message.id)"
+                    (click)="toggleReaction(message, reaction.emoji)"
+                  >
+                    <span>{{ reaction.emoji }}</span>
+                    <span class="reaction-count">{{ reaction.count }}</span>
+                  </button>
+                }
+              </div>
+            }
+            @if (reactionPickerMessageId === message.id) {
+              <div class="reaction-picker">
+                @for (emoji of quickReactions; track emoji) {
+                  <button
+                    type="button"
+                    class="reaction-picker-btn"
+                    [disabled]="reactionUpdating.has(message.id)"
+                    (click)="toggleReaction(message, emoji)"
+                  >
+                    {{ emoji }}
+                  </button>
+                }
+              </div>
+            }
             <div class="meta">
               <span class="time">{{ message.createdAt | date: 'HH:mm' }}</span>
               @if (isMine(message) && message.deliveryStatus) {
@@ -29,10 +68,36 @@
               }
             </div>
           </div>
+          <div class="bubble-actions">
+            <button type="button" class="action-btn" (click)="startReply(message)" title="Odgovori">
+              ↩
+            </button>
+            <button type="button" class="action-btn" (click)="startForward(message)" title="Prosledi">
+              ↪
+            </button>
+            <button
+              type="button"
+              class="action-btn"
+              (click)="toggleReactionPicker(message.id)"
+              title="Reaguj"
+            >
+              😊
+            </button>
+          </div>
         </div>
       }
     }
   </div>
+
+  @if (replyingTo) {
+    <div class="reply-bar">
+      <div class="reply-bar-content">
+        <span class="reply-bar-label">Odgovor na {{ replyAuthorName(replyingTo) }}</span>
+        <span class="reply-bar-text">{{ replyPreviewText(replyingTo.content) }}</span>
+      </div>
+      <button type="button" class="reply-bar-cancel" (click)="cancelReply()" title="Otkaži">✕</button>
+    </div>
+  }
 
   <form class="composer" [formGroup]="form" (ngSubmit)="send()">
     <input
@@ -45,4 +110,41 @@
       {{ sending ? '...' : 'Pošalji' }}
     </button>
   </form>
+
+  @if (forwardingMessage) {
+    <div class="modal-backdrop" (click)="cancelForward()">
+      <div class="forward-modal" (click)="$event.stopPropagation()">
+        <header class="forward-modal-header">
+          <h3>Prosledi poruku</h3>
+          <button type="button" class="forward-modal-close" (click)="cancelForward()">✕</button>
+        </header>
+
+        <div class="forward-preview">
+          <span class="forward-preview-label">Poruka:</span>
+          <span class="forward-preview-text">{{ replyPreviewText(forwardingMessage.content) }}</span>
+        </div>
+
+        @if (forwardTargetsLoading) {
+          <p class="status">Učitavanje razgovora...</p>
+        } @else if (forwardTargets.length === 0) {
+          <p class="status">Nema drugih razgovora za prosleđivanje.</p>
+        } @else {
+          <ul class="forward-target-list">
+            @for (conversation of forwardTargets; track conversation.id) {
+              <li>
+                <button
+                  type="button"
+                  class="forward-target-btn"
+                  [disabled]="forwardSending"
+                  (click)="confirmForward(conversation.id)"
+                >
+                  {{ conversationTitle(conversation) }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
 </div>
