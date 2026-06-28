@@ -19,8 +19,6 @@ import rs.ac.uns.ftn.sitapp.dto.UpdateProfileRequest;
 import rs.ac.uns.ftn.sitapp.dto.UserProfileResponse;
 import rs.ac.uns.ftn.sitapp.dto.UserPublicProfileResponse;
 import rs.ac.uns.ftn.sitapp.dto.UserSearchResponse;
-import rs.ac.uns.ftn.sitapp.model.enums.RegistrationStatus;
-import rs.ac.uns.ftn.sitapp.model.entity.User;
 import rs.ac.uns.ftn.sitapp.model.entity.User;
 import rs.ac.uns.ftn.sitapp.model.enums.RegistrationStatus;
 import rs.ac.uns.ftn.sitapp.repository.UserRepository;

@@ -78,7 +78,7 @@ public class AdminAnalyticsService {
 
         return new AnalyticsResponse(
                 fromInstant,
-                to.atStartOfDay(ZoneOffset.UTC).toInstant(),
+                toExclusive,
                 granularity,
                 summary,
                 timeSeries,

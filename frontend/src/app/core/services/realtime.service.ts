@@ -14,6 +14,7 @@ export class RealtimeService {
   private client: Client | null = null;
   private connectPromise: Promise<void> | null = null;
   private readonly conversationSubscriptions = new Map<number, StompSubscription>();
+  private readonly userConversationSubscriptions = new Map<number, StompSubscription>();
   private userConversationsSubscription: StompSubscription | null = null;
 
   subscribeToConversation(
@@ -31,6 +32,20 @@ export class RealtimeService {
       );
 
       this.conversationSubscriptions.set(conversationId, subscription);
+
+      const userId = this.auth.getUser()?.id;
+      if (!userId) {
+        return;
+      }
+
+      const userSubscription = this.client!.subscribe(
+        `/topic/user/${userId}/conversation/${conversationId}`,
+        (frame) => {
+          handler(JSON.parse(frame.body) as RealtimeEvent);
+        }
+      );
+
+      this.userConversationSubscriptions.set(conversationId, userSubscription);
     });
   }
 
@@ -61,6 +76,10 @@ export class RealtimeService {
     const subscription = this.conversationSubscriptions.get(conversationId);
     subscription?.unsubscribe();
     this.conversationSubscriptions.delete(conversationId);
+
+    const userSubscription = this.userConversationSubscriptions.get(conversationId);
+    userSubscription?.unsubscribe();
+    this.userConversationSubscriptions.delete(conversationId);
   }
 
   disconnect(): void {
@@ -68,6 +87,10 @@ export class RealtimeService {
       subscription.unsubscribe();
     }
     this.conversationSubscriptions.clear();
+    for (const subscription of this.userConversationSubscriptions.values()) {
+      subscription.unsubscribe();
+    }
+    this.userConversationSubscriptions.clear();
     this.unsubscribeFromUserConversations();
     this.connectPromise = null;
     void this.client?.deactivate();

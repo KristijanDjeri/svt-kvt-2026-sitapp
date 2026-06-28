@@ -1,7 +1,5 @@
 package rs.ac.uns.ftn.sitapp.dto;
 
-import java.time.Instant;
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

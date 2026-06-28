@@ -27,6 +27,13 @@ public interface StarredMessageRepository extends JpaRepository<StarredMessage, 
             @Param("messageIds") List<Long> messageIds);
 
     @Query("""
+            SELECT sm.user.id
+            FROM StarredMessage sm
+            WHERE sm.message.id = :messageId
+            """)
+    Set<Long> findUserIdsByMessageId(@Param("messageId") Long messageId);
+
+    @Query("""
             SELECT sm FROM StarredMessage sm
             JOIN FETCH sm.message m
             JOIN FETCH m.sender

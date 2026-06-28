@@ -13,13 +13,13 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
-            LEFT JOIN FETCH m.replyTo rt
-            LEFT JOIN FETCH rt.sender
-            LEFT JOIN FETCH m.forwardedFrom ff
-            LEFT JOIN FETCH ff.sender
+            LEFT JOIN FETCH m.replyTo replyTo
+            LEFT JOIN FETCH replyTo.sender
+            LEFT JOIN FETCH m.forwardedFrom forwardedFrom
+            LEFT JOIN FETCH forwardedFrom.sender
             WHERE m.conversation.id = :conversationId
             AND (:afterId IS NULL OR m.id > :afterId)
-            ORDER BY m.createdAt ASC
+            ORDER BY m.createdAt ASC, m.id ASC
             """)
     List<Message> findConversationMessages(
             @Param("conversationId") Long conversationId,
@@ -28,17 +28,19 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
-            LEFT JOIN FETCH m.replyTo rt
-            LEFT JOIN FETCH rt.sender
-            LEFT JOIN FETCH m.forwardedFrom ff
-            LEFT JOIN FETCH ff.sender
+            LEFT JOIN FETCH m.replyTo replyTo
+            LEFT JOIN FETCH replyTo.sender
+            LEFT JOIN FETCH m.forwardedFrom forwardedFrom
+            LEFT JOIN FETCH forwardedFrom.sender
             WHERE m.conversation.id = :conversationId
             AND LOWER(m.content) LIKE LOWER(CONCAT('%', :query, '%'))
-            ORDER BY m.createdAt ASC
+            AND (:afterId IS NULL OR m.id > :afterId)
+            ORDER BY m.createdAt ASC, m.id ASC
             """)
     List<Message> searchConversationMessages(
             @Param("conversationId") Long conversationId,
-            @Param("query") String query);
+            @Param("query") String query,
+            @Param("afterId") Long afterId);
 
     @Query("""
             SELECT m FROM Message m

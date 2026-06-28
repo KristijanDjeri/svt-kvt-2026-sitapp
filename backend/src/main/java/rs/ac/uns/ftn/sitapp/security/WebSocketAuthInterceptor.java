@@ -29,6 +29,8 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
             Pattern.compile("^/topic/conversation/(\\d+)$");
     private static final Pattern USER_CONVERSATIONS_TOPIC_PATTERN =
             Pattern.compile("^/topic/user/(\\d+)/conversations$");
+    private static final Pattern USER_CONVERSATION_TOPIC_PATTERN =
+            Pattern.compile("^/topic/user/(\\d+)/conversation/(\\d+)$");
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
@@ -86,7 +88,7 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
 
         String destination = accessor.getDestination();
         if (destination == null) {
-            return;
+            throw new IllegalArgumentException("Forbidden WebSocket subscription");
         }
 
         Matcher matcher = CONVERSATION_TOPIC_PATTERN.matcher(destination);
@@ -106,7 +108,25 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
             if (!userId.equals(userDetails.getUser().getId())) {
                 throw new IllegalArgumentException("Forbidden user subscription");
             }
+            return;
         }
+
+        Matcher userConversationMatcher = USER_CONVERSATION_TOPIC_PATTERN.matcher(destination);
+        if (userConversationMatcher.matches()) {
+            Long userId = Long.parseLong(userConversationMatcher.group(1));
+            Long conversationId = Long.parseLong(userConversationMatcher.group(2));
+            if (!userId.equals(userDetails.getUser().getId())) {
+                throw new IllegalArgumentException("Forbidden user subscription");
+            }
+            if (!conversationParticipantRepository.existsByConversationIdAndUserId(
+                    conversationId,
+                    userDetails.getUser().getId())) {
+                throw new IllegalArgumentException("Forbidden conversation subscription");
+            }
+            return;
+        }
+
+        throw new IllegalArgumentException("Forbidden WebSocket subscription");
     }
 
 }

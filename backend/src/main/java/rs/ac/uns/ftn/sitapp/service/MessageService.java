@@ -2,7 +2,9 @@ package rs.ac.uns.ftn.sitapp.service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -65,7 +67,11 @@ public class MessageService {
         Message forwardedFrom = resolveForwardSource(currentUser, request.getForwardedFromId());
 
         if (forwardedFrom != null && forwardedFrom.getType() == MessageType.VOICE) {
-            return forwardVoiceMessage(currentUser, conversation, forwardedFrom, replyTo);
+            return forwardVoiceMessage(
+                    currentUser,
+                    conversation,
+                    forwardedFrom,
+                    replyTo);
         }
 
         Message message = Message.builder()
@@ -94,7 +100,7 @@ public class MessageService {
         }
 
         if (message.getType() == MessageType.VOICE && message.getAudioFileId() != null) {
-            audioServiceClient.deleteAudio(message.getAudioFileId());
+            audioServiceClient.deleteAudioBestEffort(message.getAudioFileId());
         }
 
         Long deletedMessageId = message.getId();
@@ -154,7 +160,7 @@ public class MessageService {
 
         List<Message> messages;
         if (query != null && !query.trim().isEmpty()) {
-            messages = messageRepository.searchConversationMessages(conversationId, query.trim());
+            messages = messageRepository.searchConversationMessages(conversationId, query.trim(), afterId);
         } else {
             messages = messageRepository.findConversationMessages(conversationId, afterId);
         }
@@ -190,7 +196,7 @@ public class MessageService {
         messageReactionRepository.save(reaction);
 
         MessageResponse response = buildMessageResponse(message, currentUser.getId());
-        webSocketMessageBroadcaster.broadcastMessage(conversationId, buildMessageResponse(message, message.getSender().getId()));
+        broadcastMessageUpdateToParticipants(conversationId, message);
 
         return response;
     }
@@ -212,7 +218,7 @@ public class MessageService {
         messageReactionRepository.delete(reaction);
 
         MessageResponse response = buildMessageResponse(message, currentUser.getId());
-        webSocketMessageBroadcaster.broadcastMessage(conversationId, buildMessageResponse(message, message.getSender().getId()));
+        broadcastMessageUpdateToParticipants(conversationId, message);
 
         return response;
     }
@@ -251,7 +257,7 @@ public class MessageService {
         messageStatusRepository.save(messageStatus);
 
         MessageResponse response = buildMessageResponse(message, currentUser.getId());
-        webSocketMessageBroadcaster.broadcastMessage(conversationId, buildMessageResponse(message, message.getSender().getId()));
+        broadcastMessageUpdateToParticipants(conversationId, message);
 
         return response;
     }
@@ -364,6 +370,66 @@ public class MessageService {
 
     private MessageResponse buildMessageResponse(Message message, Long currentUserId) {
         return mapToResponses(List.of(message), currentUserId).get(0);
+    }
+
+    private void broadcastMessageUpdateToParticipants(Long conversationId, Message message) {
+        List<Long> participantIds = conversationParticipantRepository.findAllParticipantIds(conversationId);
+        if (participantIds.isEmpty()) {
+            return;
+        }
+
+        Map<Long, List<ReactionSummaryResponse>> reactionsByParticipant =
+                loadReactionSummariesForParticipants(message.getId(), participantIds);
+        Set<Long> starredUserIds = starredMessageRepository.findUserIdsByMessageId(message.getId());
+        Long senderId = message.getSender().getId();
+        DeliveryStatus senderDeliveryStatus = resolveDeliveryStatus(
+                message,
+                senderId,
+                loadDeliveryStatuses(List.of(message), senderId));
+
+        for (Long participantId : participantIds) {
+            webSocketMessageBroadcaster.broadcastMessageToParticipant(
+                    conversationId,
+                    participantId,
+                    MessageResponse.from(
+                            message,
+                            participantId.equals(senderId) ? senderDeliveryStatus : null,
+                            reactionsByParticipant.getOrDefault(participantId, Collections.emptyList()),
+                            starredUserIds.contains(participantId)));
+        }
+    }
+
+    private Map<Long, List<ReactionSummaryResponse>> loadReactionSummariesForParticipants(
+            Long messageId,
+            List<Long> participantIds) {
+        Map<String, Long> countsByEmoji = new HashMap<>();
+        Map<String, Set<Long>> usersByEmoji = new HashMap<>();
+
+        for (Object[] row : messageReactionRepository.findReactionsByMessageId(messageId)) {
+            String emoji = (String) row[0];
+            Long userId = (Long) row[1];
+            countsByEmoji.merge(emoji, 1L, Long::sum);
+            usersByEmoji.computeIfAbsent(emoji, ignored -> new HashSet<>()).add(userId);
+        }
+
+        List<String> sortedEmojis = countsByEmoji.keySet().stream()
+                .sorted(Comparator
+                        .comparing((String emoji) -> countsByEmoji.get(emoji)).reversed()
+                        .thenComparing(Comparator.naturalOrder()))
+                .toList();
+
+        Map<Long, List<ReactionSummaryResponse>> reactionsByParticipant = new HashMap<>();
+        for (Long participantId : participantIds) {
+            List<ReactionSummaryResponse> summaries = sortedEmojis.stream()
+                    .map(emoji -> new ReactionSummaryResponse(
+                            emoji,
+                            countsByEmoji.get(emoji),
+                            usersByEmoji.get(emoji).contains(participantId)))
+                    .toList();
+            reactionsByParticipant.put(participantId, summaries);
+        }
+
+        return reactionsByParticipant;
     }
 
     private Map<Long, List<ReactionSummaryResponse>> loadReactionSummaries(

@@ -21,6 +21,12 @@ public class WebSocketMessageBroadcaster {
                 RealtimeEventResponse.message(payload));
     }
 
+    public void broadcastMessageToParticipant(Long conversationId, Long userId, MessageResponse payload) {
+        messagingTemplate.convertAndSend(
+                "/topic/user/" + userId + "/conversation/" + conversationId,
+                RealtimeEventResponse.message(payload));
+    }
+
     public void broadcastMessageDeleted(Long conversationId, Long messageId) {
         messagingTemplate.convertAndSend(
                 "/topic/conversation/" + conversationId,

@@ -93,19 +93,31 @@ public class AudioServiceClient {
     }
 
     public void deleteAudio(String fileId) {
+        try {
+            performDelete(fileId);
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Audio delete failed", ex);
+        }
+    }
+
+    public void deleteAudioBestEffort(String fileId) {
+        try {
+            performDelete(fileId);
+        } catch (Exception ignored) {
+            // Message deletion must not depend on audio service availability.
+        }
+    }
+
+    private void performDelete(String fileId) {
         if (fileId == null || fileId.isBlank()) {
             return;
         }
 
-        try {
-            restClient.delete()
-                    .uri(baseUrl + "/api/audio/" + fileId)
-                    .header("X-Internal-Secret", internalSecret)
-                    .retrieve()
-                    .toBodilessEntity();
-        } catch (Exception ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Audio delete failed", ex);
-        }
+        restClient.delete()
+                .uri(baseUrl + "/api/audio/" + fileId)
+                .header("X-Internal-Secret", internalSecret)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     private AudioUploadResponse postUpload(MultiValueMap<String, Object> body) {

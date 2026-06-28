@@ -1,10 +1,10 @@
 import json
-from pathlib import Path
 
 import jwt
 from fastapi import HTTPException, status
 
-from app.config import INTERNAL_SECRET, JWT_SECRET, STORAGE_DIR
+from app.config import INTERNAL_SECRET, JWT_SECRET
+from app.storage import metadata_path
 
 
 def require_internal_secret(header_value: str | None) -> None:
@@ -35,8 +35,8 @@ def require_audio_access(authorization: str | None, file_id: str) -> None:
 
 
 def _read_metadata(file_id: str) -> dict:
-    metadata_path = Path(STORAGE_DIR) / f"{file_id}.meta.json"
-    if not metadata_path.exists():
+    path = metadata_path(file_id)
+    if not path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audio not found")
 
-    return json.loads(metadata_path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))

@@ -62,7 +62,7 @@ public class FileStorageService {
 
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profilna slika mora biti JPEG, PNG ili WebP");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Slika mora biti JPEG, PNG ili WebP");
         }
 
         String extension = switch (contentType) {

@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
+import rs.ac.uns.ftn.sitapp.dto.MessageResponse;
 import rs.ac.uns.ftn.sitapp.dto.StarredMessageResponse;
 import rs.ac.uns.ftn.sitapp.model.entity.Message;
 import rs.ac.uns.ftn.sitapp.model.entity.StarredMessage;
@@ -23,6 +24,7 @@ public class StarredMessageService {
     private final StarredMessageRepository starredMessageRepository;
     private final MessageRepository messageRepository;
     private final ConversationParticipantRepository conversationParticipantRepository;
+    private final MessageService messageService;
 
     @Transactional(readOnly = true)
     public List<StarredMessageResponse> listStarredMessages(User currentUser) {
@@ -32,7 +34,7 @@ public class StarredMessageService {
     }
 
     @Transactional
-    public Message starMessage(User currentUser, Long conversationId, Long messageId) {
+    public MessageResponse starMessage(User currentUser, Long conversationId, Long messageId) {
         requireParticipantConversation(currentUser, conversationId);
         Message message = requireMessageInConversation(conversationId, messageId);
 
@@ -46,11 +48,11 @@ public class StarredMessageService {
                 .build();
         starredMessageRepository.save(starredMessage);
 
-        return message;
+        return messageService.toMessageResponse(message, currentUser.getId());
     }
 
     @Transactional
-    public Message unstarMessage(User currentUser, Long conversationId, Long messageId) {
+    public MessageResponse unstarMessage(User currentUser, Long conversationId, Long messageId) {
         requireParticipantConversation(currentUser, conversationId);
         Message message = requireMessageInConversation(conversationId, messageId);
 
@@ -60,7 +62,7 @@ public class StarredMessageService {
 
         starredMessageRepository.delete(starredMessage);
 
-        return message;
+        return messageService.toMessageResponse(message, currentUser.getId());
     }
 
     private Message requireMessageInConversation(Long conversationId, Long messageId) {

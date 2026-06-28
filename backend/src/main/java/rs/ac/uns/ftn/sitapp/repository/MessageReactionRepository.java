@@ -14,6 +14,13 @@ public interface MessageReactionRepository extends JpaRepository<MessageReaction
     Optional<MessageReaction> findByMessageIdAndUserIdAndEmoji(Long messageId, Long userId, String emoji);
 
     @Query("""
+            SELECT mr.emoji, mr.user.id
+            FROM MessageReaction mr
+            WHERE mr.message.id = :messageId
+            """)
+    List<Object[]> findReactionsByMessageId(@Param("messageId") Long messageId);
+
+    @Query("""
             SELECT mr.message.id, mr.emoji, COUNT(mr.id),
                    MAX(CASE WHEN mr.user.id = :userId THEN 1 ELSE 0 END)
             FROM MessageReaction mr

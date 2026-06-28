@@ -14,6 +14,9 @@ export class MessageService {
 
     if (trimmedQuery) {
       params = params.set('q', trimmedQuery);
+      if (afterId !== undefined) {
+        params = params.set('afterId', afterId);
+      }
     } else if (afterId !== undefined) {
       params = params.set('afterId', afterId);
     }

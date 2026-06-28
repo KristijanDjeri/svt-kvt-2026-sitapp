@@ -121,8 +121,7 @@ public class MessageController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long conversationId,
             @PathVariable Long messageId) {
-        var message = starredMessageService.starMessage(userDetails.getUser(), conversationId, messageId);
-        return messageService.toMessageResponse(message, userDetails.getUser().getId());
+        return starredMessageService.starMessage(userDetails.getUser(), conversationId, messageId);
     }
 
     @DeleteMapping("/{messageId}/star")
@@ -130,8 +129,7 @@ public class MessageController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long conversationId,
             @PathVariable Long messageId) {
-        var message = starredMessageService.unstarMessage(userDetails.getUser(), conversationId, messageId);
-        return messageService.toMessageResponse(message, userDetails.getUser().getId());
+        return starredMessageService.unstarMessage(userDetails.getUser(), conversationId, messageId);
     }
 
 }
