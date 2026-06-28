@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.sitapp.service;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -39,6 +40,7 @@ public class GroupService {
     private final ConversationParticipantRepository conversationParticipantRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final MessageService messageService;
 
     @Transactional
     public GroupResponse createGroup(User currentUser, CreateGroupRequest request, MultipartFile picture) {
@@ -111,6 +113,10 @@ public class GroupService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nema izmena za primenu");
         }
 
+        String oldName = group.getName();
+        String oldDescription = group.getDescription();
+        Conversation conversation = group.getConversation();
+
         if (hasName) {
             String name = request.getName().trim();
             if (name.isEmpty()) {
@@ -128,6 +134,17 @@ public class GroupService {
         }
 
         groupRepository.save(group);
+        publishGroupUpdateSystemMessages(
+                currentUser,
+                conversation,
+                hasName,
+                oldName,
+                group.getName(),
+                hasDescription,
+                oldDescription,
+                group.getDescription(),
+                hasPicture);
+
         return toGroupResponse(group);
     }
 
@@ -246,6 +263,44 @@ public class GroupService {
 
     private GroupResponse toGroupResponse(Group group) {
         return GroupResponse.from(group, groupMemberRepository.findByGroupId(group.getId()));
+    }
+
+    private void publishGroupUpdateSystemMessages(
+            User actor,
+            Conversation conversation,
+            boolean nameRequested,
+            String oldName,
+            String newName,
+            boolean descriptionRequested,
+            String oldDescription,
+            String newDescription,
+            boolean pictureChanged) {
+        String actorLabel = actorName(actor);
+
+        if (nameRequested && !Objects.equals(oldName, newName)) {
+            messageService.publishSystemMessage(
+                    actor,
+                    conversation,
+                    actorLabel + " je promenio naziv grupe u \"" + newName + "\"");
+        }
+
+        if (descriptionRequested && !Objects.equals(oldDescription, newDescription)) {
+            String content = newDescription == null
+                    ? actorLabel + " je uklonio opis grupe"
+                    : actorLabel + " je promenio opis grupe";
+            messageService.publishSystemMessage(actor, conversation, content);
+        }
+
+        if (pictureChanged) {
+            messageService.publishSystemMessage(
+                    actor,
+                    conversation,
+                    actorLabel + " je promenio sliku grupe");
+        }
+    }
+
+    private String actorName(User user) {
+        return user.getFirstName() + " " + user.getLastName();
     }
 
     private List<User> resolveApprovedMembers(Set<Long> memberIds) {

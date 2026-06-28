@@ -176,6 +176,22 @@ public class MessageService {
         return buildMessageResponse(message, currentUser.getId());
     }
 
+    @Transactional
+    public void publishSystemMessage(User actor, Conversation conversation, String content) {
+        Message message = Message.builder()
+                .conversation(conversation)
+                .sender(actor)
+                .content(content)
+                .type(MessageType.SYSTEM)
+                .build();
+
+        Message saved = messageRepository.save(message);
+        createInitialStatuses(saved, conversation.getId(), actor.getId());
+
+        conversation.setLastMessageAt(saved.getCreatedAt());
+        conversationRepository.save(conversation);
+    }
+
     private List<MessageResponse> mapToResponses(List<Message> messages, Long currentUserId) {
         if (messages.isEmpty()) {
             return List.of();
