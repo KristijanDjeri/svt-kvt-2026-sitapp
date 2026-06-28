@@ -6,11 +6,32 @@
 
 .profile-card {
   width: 100%;
-  max-width: 440px;
+  max-width: 480px;
   background: #fff;
   padding: 2rem;
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.status {
+  margin: 0 0 1rem;
+  color: #666;
+}
+
+.profile-section,
+.password-section {
+  margin-bottom: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid #eee;
+}
+
+.avatar-preview {
+  width: 5rem;
+  height: 5rem;
+  margin: 0 0 1rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e8f5e9;
 }
 
 h1 {
@@ -19,12 +40,13 @@ h1 {
 }
 
 h2 {
-  margin: 1.5rem 0 1rem;
+  margin: 0 0 1rem;
   font-size: 1.1rem;
 }
 
-.user-info {
-  margin: 0 0 0.5rem;
+.readonly-field {
+  margin: 0;
+  font-size: 0.9rem;
   color: #444;
 }
 
@@ -70,11 +92,13 @@ label {
   font-weight: 500;
 }
 
-input {
+input,
+textarea {
   padding: 0.6rem 0.75rem;
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 1rem;
+  font-weight: 400;
 }
 
 button {

@@ -6,5 +6,8 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
+  phone?: string;
+  profilePicture?: string | null;
+  about?: string | null;
   role: Role;
 }

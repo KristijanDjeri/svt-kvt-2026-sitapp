@@ -35,6 +35,14 @@ public class FileStorageService {
         return storeImage(file, profilePicturesDir, true);
     }
 
+    public String storeProfilePictureIfPresent(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return null;
+        }
+
+        return storeImage(file, profilePicturesDir, false);
+    }
+
     public String storeGroupPicture(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return null;
