@@ -22,6 +22,7 @@ import rs.ac.uns.ftn.sitapp.dto.AddGroupMemberRequest;
 import rs.ac.uns.ftn.sitapp.dto.CreateGroupRequest;
 import rs.ac.uns.ftn.sitapp.dto.GroupResponse;
 import rs.ac.uns.ftn.sitapp.dto.UpdateGroupMemberRoleRequest;
+import rs.ac.uns.ftn.sitapp.dto.UpdateGroupRequest;
 import rs.ac.uns.ftn.sitapp.security.CustomUserDetails;
 import rs.ac.uns.ftn.sitapp.service.GroupService;
 
@@ -46,6 +47,15 @@ public class GroupController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long conversationId) {
         return groupService.getGroupByConversationId(userDetails.getUser(), conversationId);
+    }
+
+    @PatchMapping(value = "/{groupId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public GroupResponse updateGroup(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long groupId,
+            @Valid @ModelAttribute UpdateGroupRequest request,
+            @RequestParam(required = false) MultipartFile picture) {
+        return groupService.updateGroup(userDetails.getUser(), groupId, request, picture);
     }
 
     @PostMapping("/{groupId}/members")

@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
 import rs.ac.uns.ftn.sitapp.dto.CreateGroupRequest;
 import rs.ac.uns.ftn.sitapp.dto.GroupResponse;
+import rs.ac.uns.ftn.sitapp.dto.UpdateGroupRequest;
 import rs.ac.uns.ftn.sitapp.model.entity.Conversation;
 import rs.ac.uns.ftn.sitapp.model.entity.ConversationParticipant;
 import rs.ac.uns.ftn.sitapp.model.entity.Group;
@@ -90,6 +91,43 @@ public class GroupService {
                     .build());
         }
 
+        return toGroupResponse(group);
+    }
+
+    @Transactional
+    public GroupResponse updateGroup(
+            User currentUser,
+            Long groupId,
+            UpdateGroupRequest request,
+            MultipartFile picture) {
+        Group group = requireGroup(groupId);
+        requireGroupAdmin(group, currentUser);
+
+        boolean hasName = request.getName() != null;
+        boolean hasDescription = request.getDescription() != null;
+        boolean hasPicture = picture != null && !picture.isEmpty();
+
+        if (!hasName && !hasDescription && !hasPicture) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nema izmena za primenu");
+        }
+
+        if (hasName) {
+            String name = request.getName().trim();
+            if (name.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Naziv grupe ne sme biti prazan");
+            }
+            group.setName(name);
+        }
+
+        if (hasDescription) {
+            group.setDescription(normalizeOptionalText(request.getDescription()));
+        }
+
+        if (hasPicture) {
+            group.setPicture(fileStorageService.storeGroupPicture(picture));
+        }
+
+        groupRepository.save(group);
         return toGroupResponse(group);
     }
 
