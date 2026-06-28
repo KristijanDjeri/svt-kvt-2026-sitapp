@@ -11,47 +11,64 @@ get {
 }
 
 docs {
-  # Kompletan E2E test flow
+  # Kompletan E2E test flow (ocene 6–10)
 
-  Pokreni requeste **ovim redosledom** (ili koristi Run Collection):
+  Pokreni requeste **ovim redosledom**:
 
   ## Faza 1 — Setup
   1. `00 - Health` → Health Check
+  2. `09 - Audio` → Audio Service Health
 
   ## Faza 2 — Registracija i odobravanje
-  2. `01 - Auth` → Register User (K1)
-  3. `01 - Auth` → Login Pending User (should fail) — opciono
-  4. `02 - Admin` → Login Admin (K2)
-  5. `02 - Admin` → Get Pending Registrations (A1)
-  6. `02 - Admin` → Approve Registration (A1)
-  7. Proveri MailHog: http://localhost:8025
+  3. `01 - Auth` → Register User (K1)
+  4. `01 - Auth` → Login Pending User (should fail) — opciono
+  5. `02 - Admin` → Login Admin (K2)
+  6. `02 - Admin` → Get Pending Registrations (A1)
+  7. `02 - Admin` → Approve Registration (A1)
+  8. Proveri MailHog: http://localhost:8025
 
   ## Faza 3 — Login i pretraga
-  8. `01 - Auth` → Login User (K2)
-  9. `02 - Admin` → Login Admin (K2) — ponovo, za admin token
-  10. `03 - Users` → Search Users (K3)
+  9. `01 - Auth` → Login User (K2)
+  10. `02 - Admin` → Login Admin (K2)
+  11. `03 - Users` → Search Users (K3)
+  12. `03 - Users` → Get Profile (K8)
+  13. `03 - Users` → Update Profile (K8)
 
-  ## Faza 4 — Chat
-  11. `04 - Conversations` → Start Direct Conversation (K3)
-  12. `05 - Messages` → Send Message (K4) — kao admin
-  13. `01 - Auth` → Login User (K2)
-  14. `05 - Messages` → Poll New Messages (K4)
-  15. `05 - Messages` → Mark Delivered (K5)
-  16. `05 - Messages` → Mark Read (K5)
-  17. `02 - Admin` → Login Admin (K2)
-  18. `05 - Messages` → Get All Messages (K4) — proveri deliveryStatus: READ
-  19. `04 - Conversations` → List Conversations (K6) — unreadCount: 0
+  ## Faza 4 — Chat (DIRECT)
+  14. `04 - Conversations` → Start Direct Conversation (K3)
+  15. `05 - Messages` → Send Message (K4) — kao admin
+  16. `01 - Auth` → Login User (K2)
+  17. `05 - Messages` → Poll New Messages (K4)
+  18. `05 - Messages` → Mark Delivered (K5)
+  19. `05 - Messages` → Mark Read (K5)
+  20. `05 - Messages` → Add Reaction (K4)
+  21. `05 - Messages` → Star Message (K6)
+  22. `05 - Messages` → Send Voice Message (K10)
+  23. `04 - Conversations` → List Conversations (K6)
 
-  ## Faza 5 — Profil
-  20. `01 - Auth` → Login User (K2)
-  21. `03 - Users` → Change Password (K9)
-  22. Proveri MailHog za password changed email
+  ## Faza 5 — Grupe
+  24. `07 - Groups` → Create Group (K7)
+  25. `07 - Groups` → Get Group by Conversation (K7)
+  26. `07 - Groups` → Update Group (G2)
+  27. `07 - Groups` → Generate Invite Link (G3)
+  28. `02 - Admin` → Login Admin
+  29. `08 - Invites` → Get Invite Preview (G3)
+  30. `08 - Invites` → Join Group via Invite (G3)
 
-  ## Faza 6 — Blokiranje (opciono, uništava login usera)
-  23. `02 - Admin` → Login Admin (K2)
-  24. `02 - Admin` → Block User (A2)
-  25. `01 - Auth` → Login User (K2) — očekuj 403 blocked
+  ## Faza 6 — Profil i admin
+  31. `01 - Auth` → Login User (K2)
+  32. `03 - Users` → Change Password (K9)
+  33. `02 - Admin` → Login Admin (K2)
+  34. `02 - Admin` → Get Analytics (A3)
+  35. `06 - Starred` → List Starred Messages (K6)
+
+  ## Faza 7 — Blokiranje (opciono, uništava login usera)
+  36. `02 - Admin` → Block User (A2)
+  37. `01 - Auth` → Login User (K2) — očekuj 403 blocked
 
   ---
-  Ovaj request je samo dokumentacija — health check potvrđuje da backend radi.
+  **Real-time:** u Angular UI poruke stižu preko WebSocket-a (`/ws`).
+  Ovaj vodič testira REST API; polling request je legacy provera.
+
+  Ovaj request je dokumentacija — health check potvrđuje da backend radi.
 }

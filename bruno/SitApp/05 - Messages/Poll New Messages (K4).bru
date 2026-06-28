@@ -23,10 +23,10 @@ assert {
 }
 
 docs {
-  ## K4 — Polling novih poruka
+  ## K4 — Polling novih poruka (legacy API test)
 
   Vraća samo poruke sa `id > afterId`.
-  Frontend poziva ovaj endpoint na interval (npr. svake 2-3 sekunde).
 
-  Koristi `userToken` (primalac) da vidi poruke koje je admin poslao.
+  **Napomena:** Angular UI koristi WebSocket (STOMP) umesto polling-a.
+  Ovaj endpoint i dalje radi za API testiranje i Bruno E2E.
 }

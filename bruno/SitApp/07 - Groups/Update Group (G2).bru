@@ -1,0 +1,30 @@
+meta {
+  name: Update Group (G2)
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/groups/{{groupId}}
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+body:multipart-form {
+  name: Ažurirana test grupa
+  description: Novi opis grupe
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## G2 — Ažuriranje grupe (samo admin grupe)
+
+  Kreira SYSTEM poruku u razgovoru grupe.
+}

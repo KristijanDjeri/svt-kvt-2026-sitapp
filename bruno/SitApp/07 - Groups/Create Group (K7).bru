@@ -30,6 +30,9 @@ script:post-response {
   if (body && body.conversationId) {
     bru.setEnvVar("conversationId", String(body.conversationId));
   }
+  if (body && body.id) {
+    bru.setEnvVar("groupId", String(body.id));
+  }
 }
 
 docs {

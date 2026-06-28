@@ -1,5 +1,5 @@
-# Lokalna infrastruktura za razvoj (ocena 6+7).
-# Backend i frontend pokrećemo ručno — ovde su samo baza i email.
+# Lokalna infrastruktura za razvoj.
+# Backend i frontend pokrećemo ručno.
 
 services:
   postgres:

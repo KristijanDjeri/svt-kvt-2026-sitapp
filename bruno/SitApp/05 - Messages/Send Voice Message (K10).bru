@@ -1,0 +1,42 @@
+meta {
+  name: Send Voice Message (K10)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/voice
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+body:multipart-form {
+  audio: @file(./assets/voice.webm)
+  durationSeconds: 1
+}
+
+assert {
+  res.status: eq 201
+  res.body.type: eq VOICE
+  res.body.audioFileId: isDefined
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.id) {
+    bru.setEnvVar("messageId", String(body.id));
+  }
+}
+
+docs {
+  ## K10 — Glasovna poruka
+
+  **Zahteva:** `docker compose up -d` (audio-service na :8000).
+
+  Backend uploaduje fajl na mikroservis i čuva `audioFileId` u bazi.
+  Test fajl: `assets/voice.webm` (1s tišine).
+}

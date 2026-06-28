@@ -1,0 +1,25 @@
+meta {
+  name: Join Group via Invite (G3)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/invites/{{inviteToken}}/join
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## G3 — Pridruži se grupi preko linka
+
+  Koristi token drugog korisnika (npr. admin) koji još nije u grupi.
+}

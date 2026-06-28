@@ -1,0 +1,31 @@
+meta {
+  name: Get Analytics (A3)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/admin/analytics?from=2026-01-01&to=2026-12-31&granularity=MONTHLY
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.summary: isDefined
+  res.body.timeSeries: isArray
+}
+
+docs {
+  ## A3 — Admin analitika
+
+  Parametri:
+  - `from`, `to` — ISO datum (YYYY-MM-DD)
+  - `granularity` — DAILY | WEEKLY | MONTHLY | YEARLY
+
+  Vraća summary, time series i top korisnike/grupe po broju poruka.
+}

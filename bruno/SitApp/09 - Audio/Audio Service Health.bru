@@ -1,0 +1,22 @@
+meta {
+  name: Audio Service Health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{audioServiceUrl}}/api/health
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.service: eq sitapp-audio-service
+}
+
+docs {
+  ## K10 — Health check audio mikroservisa
+
+  Pokreni `docker compose up -d` pre testa.
+}

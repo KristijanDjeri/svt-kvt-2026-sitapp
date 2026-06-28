@@ -1,0 +1,26 @@
+meta {
+  name: Reject Registration (A1)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/admin/registrations/{{pendingUserId}}/reject
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  ## A1 — Odbij registraciju
+
+  Koristi `pendingUserId` iz Register User.
+  Za approve flow koristi **Approve Registration** umesto ovog requesta.
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Get Group by Conversation (K7)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/groups/by-conversation/{{conversationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: isNumber
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.id) {
+    bru.setEnvVar("groupId", String(body.id));
+  }
+}
+
+docs {
+  ## K7 — Grupa po conversation ID
+
+  Postavi `conversationId` iz Create Group.
+}

@@ -1,0 +1,34 @@
+meta {
+  name: Update Profile (K8)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/users/me
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+body:multipart-form {
+  firstName: Marko
+  lastName: Markovic
+  phone: 0619998888
+  email: {{testEmail}}
+  about: Test bio iz Bruno-a
+}
+
+assert {
+  res.status: eq 200
+  res.body.about: eq Test bio iz Bruno-a
+}
+
+docs {
+  ## K8 — Ažuriranje profila (multipart)
+
+  Opciono polje `profilePicture` — `@file(./assets/profile.jpg)`.
+}

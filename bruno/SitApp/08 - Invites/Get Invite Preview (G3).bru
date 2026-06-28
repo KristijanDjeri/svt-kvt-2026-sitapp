@@ -1,0 +1,26 @@
+meta {
+  name: Get Invite Preview (G3)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/invites/{{inviteToken}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.group.name: isDefined
+}
+
+docs {
+  ## G3 — Pregled poziva
+
+  Zahteva JWT (korisnik koji želi da vidi preview pre join-a).
+}

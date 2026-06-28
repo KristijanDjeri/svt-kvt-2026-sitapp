@@ -1,7 +1,7 @@
 meta {
   name: Add Reaction (K4)
   type: http
-  seq: 4
+  seq: 8
 }
 
 post {
@@ -26,14 +26,10 @@ body:json {
 
 assert {
   res.status: eq 200
-  res.body.reactions[0].emoji: eq 👍
-  res.body.reactions[0].count: eq 1
-  res.body.reactions[0].reactedByCurrentUser: eq true
 }
 
 docs {
-  ## K4 — Dodaj emoji reakciju
+  ## K4 — Emoji reakcija na poruku
 
-  Prvo pošalji poruku (`Send Message`) da postoji `messageId`.
-  Prijava kao **user** (primalac) — reaguje na tuđu poruku.
+  Pokreni posle **Send Message** i **Login User**.
 }

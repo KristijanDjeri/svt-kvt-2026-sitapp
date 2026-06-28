@@ -1,0 +1,33 @@
+meta {
+  name: Generate Invite Link (G3)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/groups/{{groupId}}/invite-link
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.token: isDefined
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.token) {
+    bru.setEnvVar("inviteToken", body.token);
+  }
+}
+
+docs {
+  ## G3 — Generiši pozivni link
+
+  Samo admin grupe. Token se čuva u `inviteToken`.
+}
