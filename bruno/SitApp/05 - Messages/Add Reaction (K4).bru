@@ -1,0 +1,39 @@
+meta {
+  name: Add Reaction (K4)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/conversations/{{conversationId}}/messages/{{messageId}}/reactions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "emoji": "👍"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.reactions[0].emoji: eq 👍
+  res.body.reactions[0].count: eq 1
+  res.body.reactions[0].reactedByCurrentUser: eq true
+}
+
+docs {
+  ## K4 — Dodaj emoji reakciju
+
+  Prvo pošalji poruku (`Send Message`) da postoji `messageId`.
+  Prijava kao **user** (primalac) — reaguje na tuđu poruku.
+}

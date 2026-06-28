@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import rs.ac.uns.ftn.sitapp.dto.MessageReactionRequest;
 import rs.ac.uns.ftn.sitapp.dto.MessageResponse;
 import rs.ac.uns.ftn.sitapp.dto.SendMessageRequest;
 import rs.ac.uns.ftn.sitapp.dto.UpdateMessageStatusRequest;
@@ -57,6 +59,32 @@ public class MessageController {
                 conversationId,
                 messageId,
                 request);
+    }
+
+    @PostMapping("/{messageId}/reactions")
+    public MessageResponse addReaction(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long conversationId,
+            @PathVariable Long messageId,
+            @Valid @RequestBody MessageReactionRequest request) {
+        return messageService.addReaction(
+                userDetails.getUser(),
+                conversationId,
+                messageId,
+                request.getEmoji());
+    }
+
+    @DeleteMapping("/{messageId}/reactions")
+    public MessageResponse removeReaction(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long conversationId,
+            @PathVariable Long messageId,
+            @RequestParam String emoji) {
+        return messageService.removeReaction(
+                userDetails.getUser(),
+                conversationId,
+                messageId,
+                emoji);
     }
 
 }

@@ -1,6 +1,8 @@
 package rs.ac.uns.ftn.sitapp.dto;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,14 +21,22 @@ public class MessageResponse {
     private MessageType type;
     private MessagePreviewResponse replyTo;
     private MessagePreviewResponse forwardedFrom;
+    private List<ReactionSummaryResponse> reactions;
     private Instant createdAt;
     private DeliveryStatus deliveryStatus;
 
     public static MessageResponse from(Message message) {
-        return from(message, null);
+        return from(message, null, Collections.emptyList());
     }
 
     public static MessageResponse from(Message message, DeliveryStatus deliveryStatus) {
+        return from(message, deliveryStatus, Collections.emptyList());
+    }
+
+    public static MessageResponse from(
+            Message message,
+            DeliveryStatus deliveryStatus,
+            List<ReactionSummaryResponse> reactions) {
         MessagePreviewResponse replyTo = message.getReplyTo() != null
                 ? MessagePreviewResponse.from(message.getReplyTo())
                 : null;
@@ -42,6 +52,7 @@ public class MessageResponse {
                 message.getType(),
                 replyTo,
                 forwardedFrom,
+                reactions,
                 message.getCreatedAt(),
                 deliveryStatus);
     }
