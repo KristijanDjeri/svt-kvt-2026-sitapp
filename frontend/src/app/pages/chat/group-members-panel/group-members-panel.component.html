@@ -8,6 +8,34 @@
     @if (loading) {
       <p class="status">Učitavanje...</p>
     } @else if (group) {
+      <section class="invite-link">
+        <h4>Pozivni link</h4>
+
+        @if (inviteLoading) {
+          <p class="hint">Učitavanje linka...</p>
+        } @else if (inviteLink) {
+          <div class="invite-url">{{ inviteUrl() }}</div>
+          <div class="invite-actions">
+            <button type="button" (click)="copyInviteLink()" [disabled]="inviteActionInFlight">
+              Kopiraj
+            </button>
+            <button type="button" (click)="createInviteLink()" [disabled]="inviteActionInFlight">
+              Novi link
+            </button>
+            <button type="button" class="revoke" (click)="revokeInviteLink()" [disabled]="inviteActionInFlight">
+              Opozovi
+            </button>
+          </div>
+          @if (copyMessage) {
+            <p class="hint">{{ copyMessage }}</p>
+          }
+        } @else {
+          <button type="button" class="btn-generate" (click)="createInviteLink()" [disabled]="inviteActionInFlight">
+            {{ inviteActionInFlight ? '...' : 'Generiši link' }}
+          </button>
+        }
+      </section>
+
       <section class="add-member" [formGroup]="form">
         <label>
           Dodaj člana

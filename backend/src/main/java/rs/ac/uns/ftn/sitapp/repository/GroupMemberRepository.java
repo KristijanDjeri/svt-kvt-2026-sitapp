@@ -28,6 +28,8 @@ public interface GroupMemberRepository extends JpaRepository<GroupMember, Long> 
 
     long countByGroupIdAndRole(Long groupId, GroupMemberRole role);
 
+    long countByGroupId(Long groupId);
+
     void deleteByGroupIdAndUserId(Long groupId, Long userId);
 
 }

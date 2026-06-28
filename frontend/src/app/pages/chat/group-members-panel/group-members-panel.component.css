@@ -65,6 +65,53 @@
   background: #fde8e8;
 }
 
+.invite-link {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.invite-link h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.invite-url {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.invite-actions button,
+.btn-generate {
+  padding: 0.45rem 0.65rem;
+  border: none;
+  border-radius: 6px;
+  background: #e8f5e9;
+  color: #128c7e;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.invite-actions .revoke {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.btn-generate {
+  width: 100%;
+}
+
 .add-member {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid #eee;

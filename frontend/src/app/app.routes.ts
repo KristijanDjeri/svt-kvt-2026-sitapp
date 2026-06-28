@@ -52,6 +52,11 @@ export const routes: Routes = [
         path: 'starred',
         loadComponent: () =>
           import('./pages/starred-messages/starred-messages.component').then(m => m.StarredMessagesComponent)
+      },
+      {
+        path: 'invite/:token',
+        loadComponent: () =>
+          import('./pages/join-group/join-group.component').then(m => m.JoinGroupComponent)
       }
     ]
   },

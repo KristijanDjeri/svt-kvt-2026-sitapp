@@ -1,0 +1,36 @@
+<div class="join-page">
+  <div class="join-card">
+    @if (loading) {
+      <p class="status">Učitavanje poziva...</p>
+    } @else if (preview) {
+      <div class="group-avatar">
+        @if (pictureUrl) {
+          <img [src]="pictureUrl" alt="Slika grupe" />
+        } @else {
+          <span>{{ groupInitials() }}</span>
+        }
+      </div>
+
+      <h1>{{ preview.group.name }}</h1>
+
+      @if (preview.group.description) {
+        <p class="description">{{ preview.group.description }}</p>
+      }
+
+      <p class="meta">{{ preview.memberCount }} članova</p>
+
+      @if (preview.alreadyMember) {
+        <p class="hint">Već si član ove grupe.</p>
+        <button type="button" class="btn-primary" (click)="openGroup()">Otvori grupu</button>
+      } @else {
+        <button type="button" class="btn-primary" [disabled]="joining" (click)="join()">
+          {{ joining ? 'Pridruživanje...' : 'Pridruži se grupi' }}
+        </button>
+      }
+    }
+
+    @if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+  </div>
+</div>

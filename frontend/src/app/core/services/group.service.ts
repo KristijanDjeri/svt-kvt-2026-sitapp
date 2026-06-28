@@ -4,8 +4,11 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   CreateGroupRequest,
+  GroupInviteLink,
+  GroupInvitePreview,
   GroupMemberRole,
   GroupResponse,
+  JoinGroupInviteResponse,
   UpdateGroupRequest
 } from '../models/group.model';
 
@@ -75,5 +78,25 @@ export class GroupService {
     }
 
     return this.http.patch<GroupResponse>(`${environment.apiUrl}/api/groups/${groupId}`, formData);
+  }
+
+  getActiveInviteLink(groupId: number) {
+    return this.http.get<GroupInviteLink>(`${environment.apiUrl}/api/groups/${groupId}/invite-link`);
+  }
+
+  createInviteLink(groupId: number) {
+    return this.http.post<GroupInviteLink>(`${environment.apiUrl}/api/groups/${groupId}/invite-link`, null);
+  }
+
+  revokeInviteLink(groupId: number) {
+    return this.http.delete<void>(`${environment.apiUrl}/api/groups/${groupId}/invite-link`);
+  }
+
+  getInvitePreview(token: string) {
+    return this.http.get<GroupInvitePreview>(`${environment.apiUrl}/api/invites/${token}`);
+  }
+
+  joinViaInvite(token: string) {
+    return this.http.post<JoinGroupInviteResponse>(`${environment.apiUrl}/api/invites/${token}/join`, null);
   }
 }

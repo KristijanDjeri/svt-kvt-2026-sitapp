@@ -9,7 +9,7 @@ import {
   inject
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { GroupMember, GroupMemberRole, GroupResponse } from '../../../core/models/group.model';
+import { GroupMember, GroupMemberRole, GroupInviteLink, GroupResponse } from '../../../core/models/group.model';
 import { UserSummary } from '../../../core/models/conversation.model';
 import { GroupService } from '../../../core/services/group.service';
 import { UserService } from '../../../core/services/user.service';
@@ -32,7 +32,11 @@ export class GroupMembersPanelComponent implements OnChanges {
   @Output() closed = new EventEmitter<void>();
 
   group: GroupResponse | null = null;
+  inviteLink: GroupInviteLink | null = null;
   loading = false;
+  inviteLoading = false;
+  inviteActionInFlight = false;
+  copyMessage = '';
   actionInFlight = false;
   searching = false;
   hasSearched = false;
@@ -58,6 +62,7 @@ export class GroupMembersPanelComponent implements OnChanges {
       next: (group) => {
         this.group = group;
         this.loading = false;
+        this.loadInviteLink();
       },
       error: (err: HttpErrorResponse) => {
         this.errorMessage = getApiErrorMessage(err, 'Učitavanje grupe nije uspelo');
@@ -143,6 +148,70 @@ export class GroupMembersPanelComponent implements OnChanges {
     this.closed.emit();
   }
 
+  inviteUrl(): string {
+    if (!this.inviteLink) {
+      return '';
+    }
+
+    return `${window.location.origin}/invite/${this.inviteLink.token}`;
+  }
+
+  createInviteLink(): void {
+    if (!this.group || this.inviteActionInFlight) {
+      return;
+    }
+
+    this.inviteActionInFlight = true;
+    this.errorMessage = '';
+    this.copyMessage = '';
+
+    this.groupService.createInviteLink(this.group.id).subscribe({
+      next: (link) => {
+        this.inviteLink = link;
+        this.inviteActionInFlight = false;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = getApiErrorMessage(err, 'Generisanje linka nije uspelo');
+        this.inviteActionInFlight = false;
+      }
+    });
+  }
+
+  revokeInviteLink(): void {
+    if (!this.group || this.inviteActionInFlight || !this.inviteLink) {
+      return;
+    }
+
+    this.inviteActionInFlight = true;
+    this.errorMessage = '';
+    this.copyMessage = '';
+
+    this.groupService.revokeInviteLink(this.group.id).subscribe({
+      next: () => {
+        this.inviteLink = null;
+        this.inviteActionInFlight = false;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = getApiErrorMessage(err, 'Opoziv linka nije uspeo');
+        this.inviteActionInFlight = false;
+      }
+    });
+  }
+
+  async copyInviteLink(): Promise<void> {
+    const url = this.inviteUrl();
+    if (!url) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      this.copyMessage = 'Link je kopiran.';
+    } catch {
+      this.copyMessage = 'Kopiranje nije uspelo.';
+    }
+  }
+
   memberLabel(user: UserSummary): string {
     return `${user.firstName} ${user.lastName}`;
   }
@@ -184,5 +253,26 @@ export class GroupMembersPanelComponent implements OnChanges {
     this.searchResults = [];
     this.hasSearched = false;
     this.errorMessage = '';
+    this.inviteLink = null;
+    this.copyMessage = '';
+  }
+
+  private loadInviteLink(): void {
+    if (!this.group) {
+      return;
+    }
+
+    this.inviteLoading = true;
+
+    this.groupService.getActiveInviteLink(this.group.id).subscribe({
+      next: (link) => {
+        this.inviteLink = link;
+        this.inviteLoading = false;
+      },
+      error: () => {
+        this.inviteLink = null;
+        this.inviteLoading = false;
+      }
+    });
   }
 }

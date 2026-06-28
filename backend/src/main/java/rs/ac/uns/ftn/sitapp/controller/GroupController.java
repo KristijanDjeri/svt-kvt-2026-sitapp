@@ -20,6 +20,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import rs.ac.uns.ftn.sitapp.dto.AddGroupMemberRequest;
 import rs.ac.uns.ftn.sitapp.dto.CreateGroupRequest;
+import rs.ac.uns.ftn.sitapp.dto.GroupInviteLinkResponse;
 import rs.ac.uns.ftn.sitapp.dto.GroupResponse;
 import rs.ac.uns.ftn.sitapp.dto.UpdateGroupMemberRoleRequest;
 import rs.ac.uns.ftn.sitapp.dto.UpdateGroupRequest;
@@ -85,6 +86,29 @@ public class GroupController {
                 groupId,
                 userId,
                 request.getRole());
+    }
+
+    @GetMapping("/{groupId}/invite-link")
+    public GroupInviteLinkResponse getActiveInviteLink(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long groupId) {
+        return groupService.getActiveInviteLink(userDetails.getUser(), groupId);
+    }
+
+    @PostMapping("/{groupId}/invite-link")
+    @ResponseStatus(HttpStatus.CREATED)
+    public GroupInviteLinkResponse createInviteLink(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long groupId) {
+        return groupService.createInviteLink(userDetails.getUser(), groupId);
+    }
+
+    @DeleteMapping("/{groupId}/invite-link")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void revokeInviteLink(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long groupId) {
+        groupService.revokeInviteLink(userDetails.getUser(), groupId);
     }
 
 }

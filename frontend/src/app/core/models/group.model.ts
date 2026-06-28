@@ -35,3 +35,23 @@ export interface UpdateGroupRequest {
   name: string;
   description: string;
 }
+
+export interface GroupInviteLink {
+  token: string;
+  createdAt: string;
+  active: boolean;
+}
+
+export interface GroupInvitePreview {
+  group: GroupSummary;
+  conversationId: number;
+  memberCount: number;
+  alreadyMember: boolean;
+}
+
+export interface JoinGroupInviteResponse {
+  groupId: number;
+  conversationId: number;
+  groupName: string;
+  alreadyMember: boolean;
+}

@@ -5,6 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,11 +15,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
 import rs.ac.uns.ftn.sitapp.dto.CreateGroupRequest;
+import rs.ac.uns.ftn.sitapp.dto.GroupInviteLinkResponse;
+import rs.ac.uns.ftn.sitapp.dto.GroupInvitePreviewResponse;
 import rs.ac.uns.ftn.sitapp.dto.GroupResponse;
+import rs.ac.uns.ftn.sitapp.dto.JoinGroupInviteResponse;
 import rs.ac.uns.ftn.sitapp.dto.UpdateGroupRequest;
 import rs.ac.uns.ftn.sitapp.model.entity.Conversation;
 import rs.ac.uns.ftn.sitapp.model.entity.ConversationParticipant;
 import rs.ac.uns.ftn.sitapp.model.entity.Group;
+import rs.ac.uns.ftn.sitapp.model.entity.GroupInviteLink;
 import rs.ac.uns.ftn.sitapp.model.entity.GroupMember;
 import rs.ac.uns.ftn.sitapp.model.entity.User;
 import rs.ac.uns.ftn.sitapp.model.enums.ConversationType;
@@ -26,6 +31,7 @@ import rs.ac.uns.ftn.sitapp.model.enums.GroupMemberRole;
 import rs.ac.uns.ftn.sitapp.model.enums.RegistrationStatus;
 import rs.ac.uns.ftn.sitapp.repository.ConversationParticipantRepository;
 import rs.ac.uns.ftn.sitapp.repository.ConversationRepository;
+import rs.ac.uns.ftn.sitapp.repository.GroupInviteLinkRepository;
 import rs.ac.uns.ftn.sitapp.repository.GroupMemberRepository;
 import rs.ac.uns.ftn.sitapp.repository.GroupRepository;
 import rs.ac.uns.ftn.sitapp.repository.UserRepository;
@@ -36,6 +42,7 @@ public class GroupService {
 
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
+    private final GroupInviteLinkRepository groupInviteLinkRepository;
     private final ConversationRepository conversationRepository;
     private final ConversationParticipantRepository conversationParticipantRepository;
     private final UserRepository userRepository;
@@ -169,22 +176,86 @@ public class GroupService {
         User newMember = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Korisnik nije pronađen"));
 
-        if (newMember.getRegistrationStatus() != RegistrationStatus.APPROVED || newMember.isBlocked()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Korisnik nije dostupno");
+        addApprovedMember(group, newMember);
+        return toGroupResponse(group);
+    }
+
+    @Transactional(readOnly = true)
+    public GroupInviteLinkResponse getActiveInviteLink(User currentUser, Long groupId) {
+        Group group = requireGroup(groupId);
+        requireGroupAdmin(group, currentUser);
+
+        return groupInviteLinkRepository.findByGroupIdAndActiveTrue(groupId)
+                .map(GroupInviteLinkResponse::from)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Aktivni pozivni link ne postoji"));
+    }
+
+    @Transactional
+    public GroupInviteLinkResponse createInviteLink(User currentUser, Long groupId) {
+        Group group = requireGroup(groupId);
+        requireGroupAdmin(group, currentUser);
+
+        groupInviteLinkRepository.findByGroupIdAndActiveTrue(groupId).ifPresent(existing -> {
+            existing.setActive(false);
+            groupInviteLinkRepository.save(existing);
+        });
+
+        GroupInviteLink link = groupInviteLinkRepository.save(GroupInviteLink.builder()
+                .group(group)
+                .token(generateInviteToken())
+                .active(true)
+                .build());
+
+        return GroupInviteLinkResponse.from(link);
+    }
+
+    @Transactional
+    public void revokeInviteLink(User currentUser, Long groupId) {
+        Group group = requireGroup(groupId);
+        requireGroupAdmin(group, currentUser);
+
+        GroupInviteLink link = groupInviteLinkRepository.findByGroupIdAndActiveTrue(groupId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Aktivni pozivni link ne postoji"));
+
+        link.setActive(false);
+        groupInviteLinkRepository.save(link);
+    }
+
+    @Transactional(readOnly = true)
+    public GroupInvitePreviewResponse getInvitePreview(User currentUser, String token) {
+        Group group = requireActiveInviteGroup(token);
+        boolean alreadyMember = groupMemberRepository.existsByGroupIdAndUserId(group.getId(), currentUser.getId());
+        long memberCount = groupMemberRepository.countByGroupId(group.getId());
+
+        return GroupInvitePreviewResponse.from(group, memberCount, alreadyMember);
+    }
+
+    @Transactional
+    public JoinGroupInviteResponse joinViaInvite(User currentUser, String token) {
+        GroupInviteLink link = groupInviteLinkRepository.findByTokenAndActiveTrue(token)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pozivni link nije validan"));
+
+        Group group = link.getGroup();
+
+        if (groupMemberRepository.existsByGroupIdAndUserId(group.getId(), currentUser.getId())) {
+            return JoinGroupInviteResponse.from(group, true);
         }
 
-        groupMemberRepository.save(GroupMember.builder()
-                .group(group)
-                .user(newMember)
-                .role(GroupMemberRole.MEMBER)
-                .build());
+        requireAvailableUser(currentUser);
+        addApprovedMember(group, currentUser);
 
-        conversationParticipantRepository.save(ConversationParticipant.builder()
-                .conversation(group.getConversation())
-                .user(newMember)
-                .build());
+        messageService.publishSystemMessage(
+                currentUser,
+                group.getConversation(),
+                actorName(currentUser) + " se pridružio grupi preko pozivnog linka");
 
-        return toGroupResponse(group);
+        return JoinGroupInviteResponse.from(group, false);
     }
 
     @Transactional
@@ -301,6 +372,39 @@ public class GroupService {
 
     private String actorName(User user) {
         return user.getFirstName() + " " + user.getLastName();
+    }
+
+    private Group requireActiveInviteGroup(String token) {
+        return groupInviteLinkRepository.findByTokenAndActiveTrue(token)
+                .map(GroupInviteLink::getGroup)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pozivni link nije validan"));
+    }
+
+    private void addApprovedMember(Group group, User newMember) {
+        requireAvailableUser(newMember);
+
+        groupMemberRepository.save(GroupMember.builder()
+                .group(group)
+                .user(newMember)
+                .role(GroupMemberRole.MEMBER)
+                .build());
+
+        conversationParticipantRepository.save(ConversationParticipant.builder()
+                .conversation(group.getConversation())
+                .user(newMember)
+                .build());
+    }
+
+    private void requireAvailableUser(User user) {
+        if (user.getRegistrationStatus() != RegistrationStatus.APPROVED || user.isBlocked()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Korisnik nije dostupno");
+        }
+    }
+
+    private String generateInviteToken() {
+        return UUID.randomUUID().toString().replace("-", "");
     }
 
     private List<User> resolveApprovedMembers(Set<Long> memberIds) {
