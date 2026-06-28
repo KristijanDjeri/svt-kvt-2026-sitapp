@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -193,7 +194,11 @@ public class MessageService {
                 .user(currentUser)
                 .emoji(normalizedEmoji)
                 .build();
-        messageReactionRepository.save(reaction);
+        try {
+            messageReactionRepository.saveAndFlush(reaction);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Reaction already exists");
+        }
 
         MessageResponse response = buildMessageResponse(message, currentUser.getId());
         broadcastMessageUpdateToParticipants(conversationId, message);

@@ -13,10 +13,10 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
-            LEFT JOIN FETCH m.replyTo replyTo
-            LEFT JOIN FETCH replyTo.sender
-            LEFT JOIN FETCH m.forwardedFrom forwardedFrom
-            LEFT JOIN FETCH forwardedFrom.sender
+            LEFT JOIN FETCH m.replyTo
+            LEFT JOIN FETCH m.replyTo.sender
+            LEFT JOIN FETCH m.forwardedFrom
+            LEFT JOIN FETCH m.forwardedFrom.sender
             WHERE m.conversation.id = :conversationId
             AND (:afterId IS NULL OR m.id > :afterId)
             ORDER BY m.createdAt ASC, m.id ASC
@@ -28,10 +28,10 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
             SELECT m FROM Message m
             JOIN FETCH m.sender
-            LEFT JOIN FETCH m.replyTo replyTo
-            LEFT JOIN FETCH replyTo.sender
-            LEFT JOIN FETCH m.forwardedFrom forwardedFrom
-            LEFT JOIN FETCH forwardedFrom.sender
+            LEFT JOIN FETCH m.replyTo
+            LEFT JOIN FETCH m.replyTo.sender
+            LEFT JOIN FETCH m.forwardedFrom
+            LEFT JOIN FETCH m.forwardedFrom.sender
             WHERE m.conversation.id = :conversationId
             AND LOWER(m.content) LIKE LOWER(CONCAT('%', :query, '%'))
             AND (:afterId IS NULL OR m.id > :afterId)

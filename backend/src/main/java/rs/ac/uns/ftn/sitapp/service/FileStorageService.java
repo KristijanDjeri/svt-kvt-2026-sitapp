@@ -44,11 +44,7 @@ public class FileStorageService {
     }
 
     public String storeGroupPicture(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            return null;
-        }
-
-        return storeImage(file, groupPicturesDir, true);
+        return storeImage(file, groupPicturesDir, false);
     }
 
     private String storeImage(MultipartFile file, Path targetDir, boolean required) {
