@@ -195,6 +195,62 @@
   word-break: break-word;
 }
 
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+}
+
+.reaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #f8f8f8;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.reaction-chip.active {
+  border-color: #128c7e;
+  background: #e8f5e9;
+}
+
+.reaction-count {
+  font-size: 0.72rem;
+  color: #555;
+}
+
+.reaction-picker {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+}
+
+.reaction-picker-btn {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.reaction-picker-btn:hover:not(:disabled) {
+  background: #f0f2f5;
+}
+
+.reaction-picker-btn:disabled,
+.reaction-chip:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .meta {
   display: flex;
   justify-content: flex-end;

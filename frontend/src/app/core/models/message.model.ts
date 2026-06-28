@@ -13,6 +13,12 @@ export interface MessagePreview {
 /** @deprecated Use MessagePreview */
 export type ReplyPreview = MessagePreview;
 
+export interface ReactionSummary {
+  emoji: string;
+  count: number;
+  reactedByCurrentUser: boolean;
+}
+
 export interface Message {
   id: number;
   conversationId: number;
@@ -21,6 +27,7 @@ export interface Message {
   type: MessageType;
   replyTo: MessagePreview | null;
   forwardedFrom: MessagePreview | null;
+  reactions: ReactionSummary[];
   createdAt: string;
   deliveryStatus: DeliveryStatus | null;
 }

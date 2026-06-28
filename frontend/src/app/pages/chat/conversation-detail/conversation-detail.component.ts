@@ -44,6 +44,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private readonly processedIncomingIds = new Set<number>();
 
   private readonly pollIntervalMs = 3000;
+  readonly quickReactions = ['👍', '❤', '😂'] as const;
 
   conversationId = 0;
   title = 'Razgovor';
@@ -56,6 +57,9 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   forwardTargets: ConversationListItem[] = [];
   forwardTargetsLoading = false;
   forwardSending = false;
+  reactionPickerMessageId: number | null = null;
+
+  readonly reactionUpdating = new Set<number>();
 
   form = this.fb.nonNullable.group({
     content: ['', [Validators.required, Validators.maxLength(4000)]]
@@ -81,6 +85,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.replyingTo = null;
       this.forwardingMessage = null;
       this.forwardTargets = [];
+      this.reactionPickerMessageId = null;
       this.stopPolling();
       this.loadTitle();
       this.loadMessages();
@@ -116,7 +121,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
     this.messageService.getMessages(this.conversationId).subscribe({
       next: (messages) => {
-        this.messages = messages;
+        this.messages = messages.map((message) => this.normalizeMessage(message));
         this.loading = false;
         this.shouldScroll = true;
         this.acknowledgeIncomingMessages(messages);
@@ -159,9 +164,12 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
           const incomingFromOther = newMessages.some((m) => !this.isMine(m));
 
           if (!hadMessages) {
-            this.messages = newMessages;
+            this.messages = newMessages.map((message) => this.normalizeMessage(message));
           } else {
-            this.messages = [...this.messages, ...newMessages];
+            this.messages = [
+              ...this.messages,
+              ...newMessages.map((message) => this.normalizeMessage(message))
+            ];
           }
 
           if (incomingFromOther) {
@@ -171,7 +179,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
           this.acknowledgeIncomingMessages(newMessages);
         }
 
-        this.refreshDeliveryStatuses();
+        this.refreshMessageMetadata();
       }
     });
   }
@@ -205,7 +213,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
     this.messageService.sendMessage(this.conversationId, request).subscribe({
       next: (message) => {
-        this.messages = [...this.messages, message];
+        this.messages = [...this.messages, this.normalizeMessage(message)];
         this.form.reset();
         this.replyingTo = null;
         this.sending = false;
@@ -296,6 +304,38 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     return `${trimmed.slice(0, maxLength)}…`;
   }
 
+  toggleReactionPicker(messageId: number): void {
+    this.reactionPickerMessageId = this.reactionPickerMessageId === messageId ? null : messageId;
+  }
+
+  toggleReaction(message: Message, emoji: string): void {
+    if (this.reactionUpdating.has(message.id)) {
+      return;
+    }
+
+    const reacted =
+      message.reactions.find((reaction) => reaction.emoji === emoji)?.reactedByCurrentUser ?? false;
+
+    this.reactionUpdating.add(message.id);
+    this.errorMessage = '';
+
+    const request$ = reacted
+      ? this.messageService.removeReaction(this.conversationId, message.id, emoji)
+      : this.messageService.addReaction(this.conversationId, message.id, emoji);
+
+    request$.subscribe({
+      next: (updated) => {
+        this.updateMessageInList(updated);
+        this.reactionUpdating.delete(message.id);
+        this.reactionPickerMessageId = null;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = getApiErrorMessage(err, 'Ažuriranje reakcije nije uspelo');
+        this.reactionUpdating.delete(message.id);
+      }
+    });
+  }
+
   statusLabel(status: Message['deliveryStatus']): string {
     switch (status) {
       case 'READ':
@@ -357,27 +397,41 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       });
   }
 
-  private refreshDeliveryStatuses(): void {
-    if (!this.messages.some((message) => this.isMine(message))) {
-      return;
-    }
-
+  private refreshMessageMetadata(): void {
     this.messageService.getMessages(this.conversationId).subscribe({
       next: (allMessages) => {
-        const statusById = new Map<number, DeliveryStatus | null>();
-        for (const message of allMessages) {
-          if (this.isMine(message)) {
-            statusById.set(message.id, message.deliveryStatus);
-          }
-        }
-
-        this.messages = this.messages.map((message) =>
-          statusById.has(message.id)
-            ? { ...message, deliveryStatus: statusById.get(message.id) ?? message.deliveryStatus }
-            : message
+        const freshById = new Map(
+          allMessages.map((message) => [message.id, this.normalizeMessage(message)])
         );
+
+        this.messages = this.messages.map((message) => {
+          const fresh = freshById.get(message.id);
+          if (!fresh) {
+            return message;
+          }
+
+          return {
+            ...message,
+            deliveryStatus: this.isMine(message) ? fresh.deliveryStatus : message.deliveryStatus,
+            reactions: fresh.reactions
+          };
+        });
       }
     });
+  }
+
+  private updateMessageInList(updated: Message): void {
+    const normalized = this.normalizeMessage(updated);
+    this.messages = this.messages.map((message) =>
+      message.id === normalized.id ? normalized : message
+    );
+  }
+
+  private normalizeMessage(message: Message): Message {
+    return {
+      ...message,
+      reactions: message.reactions ?? []
+    };
   }
 
   private scrollToBottom(): void {

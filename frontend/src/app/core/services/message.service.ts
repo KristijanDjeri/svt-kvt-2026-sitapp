@@ -37,4 +37,19 @@ export class MessageService {
       { status }
     );
   }
+
+  addReaction(conversationId: number, messageId: number, emoji: string): Observable<Message> {
+    return this.http.post<Message>(
+      `${environment.apiUrl}/api/conversations/${conversationId}/messages/${messageId}/reactions`,
+      { emoji }
+    );
+  }
+
+  removeReaction(conversationId: number, messageId: number, emoji: string): Observable<Message> {
+    const params = new HttpParams().set('emoji', emoji);
+    return this.http.delete<Message>(
+      `${environment.apiUrl}/api/conversations/${conversationId}/messages/${messageId}/reactions`,
+      { params }
+    );
+  }
 }

@@ -29,6 +29,36 @@
               </div>
             }
             <p class="content">{{ message.content }}</p>
+            @if (message.reactions.length > 0) {
+              <div class="reactions">
+                @for (reaction of message.reactions; track reaction.emoji) {
+                  <button
+                    type="button"
+                    class="reaction-chip"
+                    [class.active]="reaction.reactedByCurrentUser"
+                    [disabled]="reactionUpdating.has(message.id)"
+                    (click)="toggleReaction(message, reaction.emoji)"
+                  >
+                    <span>{{ reaction.emoji }}</span>
+                    <span class="reaction-count">{{ reaction.count }}</span>
+                  </button>
+                }
+              </div>
+            }
+            @if (reactionPickerMessageId === message.id) {
+              <div class="reaction-picker">
+                @for (emoji of quickReactions; track emoji) {
+                  <button
+                    type="button"
+                    class="reaction-picker-btn"
+                    [disabled]="reactionUpdating.has(message.id)"
+                    (click)="toggleReaction(message, emoji)"
+                  >
+                    {{ emoji }}
+                  </button>
+                }
+              </div>
+            }
             <div class="meta">
               <span class="time">{{ message.createdAt | date: 'HH:mm' }}</span>
               @if (isMine(message) && message.deliveryStatus) {
@@ -44,6 +74,14 @@
             </button>
             <button type="button" class="action-btn" (click)="startForward(message)" title="Prosledi">
               ↪
+            </button>
+            <button
+              type="button"
+              class="action-btn"
+              (click)="toggleReactionPicker(message.id)"
+              title="Reaguj"
+            >
+              😊
             </button>
           </div>
         </div>
