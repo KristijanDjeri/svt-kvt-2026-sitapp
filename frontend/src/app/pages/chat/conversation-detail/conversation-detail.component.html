@@ -20,6 +20,17 @@
           👥
         </button>
       }
+      @if (isGroupMember) {
+        <button
+          type="button"
+          class="search-toggle leave-group"
+          (click)="leaveGroup()"
+          [disabled]="leaveInFlight"
+          title="Napusti grupu"
+        >
+          {{ leaveInFlight ? '...' : '🚪' }}
+        </button>
+      }
       <button type="button" class="search-toggle" (click)="toggleMessageSearch()" title="Pretraži poruke">
         {{ showMessageSearch ? '✕' : '🔍' }}
       </button>
@@ -336,6 +347,7 @@
       [conversationId]="conversationId"
       [open]="showGroupMembersPanel"
       (closed)="closeGroupMembersPanel()"
+      (leftGroup)="onLeftGroup()"
     />
   }
 

@@ -1,3 +1,4 @@
+# Dev profile (scripts/start-backend.sh). Mail ide na MailHog (localhost:1025 / UI :8025).
 sitapp:
   mail:
-    enabled: false
+    enabled: true

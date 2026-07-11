@@ -49,6 +49,15 @@
   background: rgba(0, 0, 0, 0.08);
 }
 
+.search-toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.search-toggle.leave-group:hover:not(:disabled) {
+  background: #fde8e8;
+}
+
 .message-search-bar {
   display: flex;
   align-items: center;

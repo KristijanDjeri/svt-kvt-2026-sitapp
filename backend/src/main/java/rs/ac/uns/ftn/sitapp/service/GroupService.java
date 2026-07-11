@@ -177,6 +177,10 @@ public class GroupService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Korisnik nije pronađen"));
 
         addApprovedMember(group, newMember);
+        messageService.publishSystemMessage(
+                currentUser,
+                group.getConversation(),
+                actorName(currentUser) + " je dodao " + actorName(newMember) + " u grupu");
         return toGroupResponse(group);
     }
 
@@ -261,7 +265,13 @@ public class GroupService {
     @Transactional
     public GroupResponse removeMember(User currentUser, Long groupId, Long targetUserId) {
         Group group = requireGroup(groupId);
-        requireGroupAdmin(group, currentUser);
+        boolean leavingSelf = currentUser.getId().equals(targetUserId);
+
+        if (leavingSelf) {
+            requireGroupMember(group, currentUser);
+        } else {
+            requireGroupAdmin(group, currentUser);
+        }
 
         GroupMember target = groupMemberRepository.findByGroupIdAndUserId(groupId, targetUserId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Član nije pronađen"));
@@ -270,10 +280,16 @@ public class GroupService {
             ensureMoreThanOneAdmin(groupId);
         }
 
+        User targetUser = target.getUser();
         groupMemberRepository.delete(target);
         conversationParticipantRepository.deleteByConversationIdAndUserId(
                 group.getConversation().getId(),
                 targetUserId);
+
+        String systemContent = leavingSelf
+                ? actorName(currentUser) + " je napustio grupu"
+                : actorName(currentUser) + " je uklonio " + actorName(targetUser) + " iz grupe";
+        messageService.publishSystemMessage(currentUser, group.getConversation(), systemContent);
 
         return toGroupResponse(group);
     }

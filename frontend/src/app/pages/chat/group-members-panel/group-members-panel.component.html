@@ -101,7 +101,7 @@
                 [disabled]="actionInFlight || !canRemoveMember(member)"
                 (click)="removeMember(member)"
               >
-                Ukloni
+                {{ removeButtonLabel(member) }}
               </button>
             </div>
           </li>

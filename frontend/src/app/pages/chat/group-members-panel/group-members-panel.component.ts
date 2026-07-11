@@ -11,6 +11,7 @@ import {
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { GroupMember, GroupMemberRole, GroupInviteLink, GroupResponse } from '../../../core/models/group.model';
 import { UserSummary } from '../../../core/models/conversation.model';
+import { AuthService } from '../../../core/services/auth.service';
 import { GroupService } from '../../../core/services/group.service';
 import { UserService } from '../../../core/services/user.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
@@ -24,12 +25,14 @@ import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 })
 export class GroupMembersPanelComponent implements OnChanges {
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
   private readonly groupService = inject(GroupService);
   private readonly userService = inject(UserService);
 
   @Input({ required: true }) conversationId!: number;
   @Input() open = false;
   @Output() closed = new EventEmitter<void>();
+  @Output() leftGroup = new EventEmitter<void>();
 
   group: GroupResponse | null = null;
   inviteLink: GroupInviteLink | null = null;
@@ -121,7 +124,24 @@ export class GroupMembersPanelComponent implements OnChanges {
       return;
     }
 
-    this.runMemberAction(() => this.groupService.removeMember(this.group!.id, member.user.id));
+    const leavingSelf = member.user.id === this.currentUserId();
+    this.actionInFlight = true;
+    this.errorMessage = '';
+
+    this.groupService.removeMember(this.group.id, member.user.id).subscribe({
+      next: (group) => {
+        this.actionInFlight = false;
+        if (leavingSelf) {
+          this.leftGroup.emit();
+          return;
+        }
+        this.group = group;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = getApiErrorMessage(err, 'Akcija nije uspela');
+        this.actionInFlight = false;
+      }
+    });
   }
 
   promoteMember(member: GroupMember): void {
@@ -230,6 +250,14 @@ export class GroupMembersPanelComponent implements OnChanges {
 
   canDemote(member: GroupMember): boolean {
     return member.role === 'ADMIN' && this.adminCount() > 1;
+  }
+
+  currentUserId(): number {
+    return this.auth.getUser()?.id ?? 0;
+  }
+
+  removeButtonLabel(member: GroupMember): string {
+    return member.user.id === this.currentUserId() ? 'Napusti' : 'Ukloni';
   }
 
   private runMemberAction(action: () => ReturnType<GroupService['removeMember']>): void {

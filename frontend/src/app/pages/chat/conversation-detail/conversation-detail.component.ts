@@ -94,7 +94,10 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   isSearchMode = false;
   searchLoading = false;
   isGroupAdmin = false;
+  isGroupMember = false;
+  groupId: number | null = null;
   showGroupMembersPanel = false;
+  leaveInFlight = false;
   showGroupEditPanel = false;
   isRecording = false;
   recordingSeconds = 0;
@@ -139,8 +142,11 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       this.clearMessageSearch(false);
       this.unsubscribeRealtime();
       this.isGroupAdmin = false;
+      this.isGroupMember = false;
+      this.groupId = null;
       this.showGroupMembersPanel = false;
       this.showGroupEditPanel = false;
+      this.leaveInFlight = false;
       this.cancelVoiceRecording();
       this.loadTitle();
       this.loadGroupAdminStatus();
@@ -213,13 +219,43 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   loadGroupAdminStatus(): void {
     this.groupService.getGroupByConversation(this.conversationId).subscribe({
       next: (group) => {
+        this.groupId = group.id;
+        this.isGroupMember = group.members.some((member) => member.user.id === this.currentUserId);
         this.isGroupAdmin =
           group.members.find((member) => member.user.id === this.currentUserId)?.role === 'ADMIN';
       },
       error: () => {
+        this.groupId = null;
+        this.isGroupMember = false;
         this.isGroupAdmin = false;
       }
     });
+  }
+
+  leaveGroup(): void {
+    if (!this.groupId || !this.isGroupMember || this.leaveInFlight) {
+      return;
+    }
+
+    this.leaveInFlight = true;
+    this.errorMessage = '';
+
+    this.groupService.removeMember(this.groupId, this.currentUserId).subscribe({
+      next: () => {
+        this.leaveInFlight = false;
+        this.onLeftGroup();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = getApiErrorMessage(err, 'Napuštanje grupe nije uspelo');
+        this.leaveInFlight = false;
+      }
+    });
+  }
+
+  onLeftGroup(): void {
+    this.showGroupMembersPanel = false;
+    this.unsubscribeRealtime();
+    void this.router.navigate(['/chat']);
   }
 
   openGroupMembersPanel(): void {
