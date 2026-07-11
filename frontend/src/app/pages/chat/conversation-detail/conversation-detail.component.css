@@ -124,6 +124,9 @@
 
 .action-btn {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
@@ -133,11 +136,18 @@
   color: #667;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, color 0.15s;
+}
+
+.action-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  display: block;
 }
 
 .action-btn:hover {
   background: rgba(0, 0, 0, 0.08);
+  color: #128c7e;
 }
 
 .action-btn.active {

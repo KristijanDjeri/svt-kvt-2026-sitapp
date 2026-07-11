@@ -150,10 +150,17 @@
               </button>
             }
             <button type="button" class="action-btn" (click)="startReply(message)" title="Odgovori">
-              ↩
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M10 9V5L3 12l7 7v-4.1c5 0 8.5 1.6 11 5.1-1.5-6-5-11-11-11z"
+                />
+              </svg>
             </button>
             <button type="button" class="action-btn" (click)="startForward(message)" title="Prosledi">
-              ↪
+              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M12 8V4l8 8-8 8v-4H4V8z" />
+              </svg>
             </button>
             <button
               type="button"
