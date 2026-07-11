@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, Injector, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TOKEN_KEY, USER_KEY } from '../constants/storage-keys';
@@ -8,12 +8,10 @@ import { LoginResponse } from '../models/login-response.model';
 import { RegisterRequest } from '../models/register-request.model';
 import { RegisterResponse } from '../models/register-response.model';
 import { User } from '../models/user.model';
-import { RealtimeService } from './realtime.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly injector = inject(Injector);
 
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http
@@ -70,7 +68,6 @@ export class AuthService {
   }
 
   logout(): void {
-    this.injector.get(RealtimeService).disconnect();
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   }

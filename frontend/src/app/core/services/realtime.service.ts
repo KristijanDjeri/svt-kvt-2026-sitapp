@@ -1,10 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Client, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { environment } from '../../../environments/environment';
 import { RealtimeEvent } from '../models/realtime.model';
-import { Message } from '../models/message.model';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
@@ -132,6 +130,3 @@ export class RealtimeService {
     return this.connectPromise;
   }
 }
-
-// Keep Message import used for typing in RealtimeEvent consumers
-export type { Message };
