@@ -33,10 +33,12 @@
     <div class="error-banner">{{ errorMessage }}</div>
   }
 
-  @if (loading) {
+  @if (loading && !analytics) {
     <p class="status">Učitavanje analitike...</p>
-  } @else if (analytics) {
-    <div class="summary-grid">
+  }
+
+  @if (analytics) {
+    <div class="summary-grid" [class.is-loading]="loading">
       <article class="summary-card">
         <span class="summary-label">Registrovani korisnici</span>
         <strong>{{ analytics.summary.registeredUsers }}</strong>
@@ -55,7 +57,7 @@
       </article>
     </div>
 
-    <div class="chart-card">
+    <div class="chart-card" [class.is-loading]="loading">
       <h3>Trend po periodima</h3>
       @if (analytics.timeSeries.length === 0) {
         <p class="status">Nema podataka za izabrani opseg.</p>
@@ -66,7 +68,7 @@
       }
     </div>
 
-    <div class="top-lists">
+    <div class="top-lists" [class.is-loading]="loading">
       <div class="top-card">
         <h3>Top korisnici po porukama</h3>
         @if (analytics.topUsers.length === 0) {

@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { AdminService } from '../../../core/services/admin.service';
@@ -18,6 +26,7 @@ Chart.register(...registerables);
 export class AdminAnalyticsComponent implements OnInit, OnDestroy {
   private readonly adminService = inject(AdminService);
   private readonly fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   @ViewChild('activityChart') activityChartRef?: ElementRef<HTMLCanvasElement>;
 
@@ -59,9 +68,12 @@ export class AdminAnalyticsComponent implements OnInit, OnDestroy {
 
     this.adminService.getAnalytics(from, to, granularity).subscribe({
       next: (response) => {
+        this.destroyChart();
         this.analytics = response;
         this.loading = false;
-        queueMicrotask(() => this.renderChart());
+        // Canvas se kreira tek posle CD — render mora da sačeka ViewChild.
+        this.cdr.detectChanges();
+        this.renderChart();
       },
       error: (err: HttpErrorResponse) => {
         this.errorMessage = getApiErrorMessage(err, 'Učitavanje analitike nije uspelo');
@@ -98,7 +110,7 @@ export class AdminAnalyticsComponent implements OnInit, OnDestroy {
 
   private renderChart(): void {
     const canvas = this.activityChartRef?.nativeElement;
-    if (!canvas || !this.analytics) {
+    if (!canvas || !this.analytics || this.analytics.timeSeries.length === 0) {
       return;
     }
 
@@ -118,40 +130,55 @@ export class AdminAnalyticsComponent implements OnInit, OnDestroy {
             data: this.analytics.timeSeries.map((point) => point.messages),
             borderColor: '#128c7e',
             backgroundColor: 'rgba(18, 140, 126, 0.15)',
-            tension: 0.25
+            tension: 0.25,
+            fill: false
           },
           {
             label: 'Registracije',
             data: this.analytics.timeSeries.map((point) => point.registeredUsers),
             borderColor: '#1e88e5',
             backgroundColor: 'rgba(30, 136, 229, 0.12)',
-            tension: 0.25
+            tension: 0.25,
+            fill: false
           },
           {
             label: 'Aktivni korisnici',
             data: this.analytics.timeSeries.map((point) => point.activeUsers),
             borderColor: '#f9a825',
             backgroundColor: 'rgba(249, 168, 37, 0.12)',
-            tension: 0.25
+            tension: 0.25,
+            fill: false
           },
           {
             label: 'Nove grupe',
             data: this.analytics.timeSeries.map((point) => point.groupsCreated),
             borderColor: '#8e24aa',
             backgroundColor: 'rgba(142, 36, 170, 0.12)',
-            tension: 0.25
+            tension: 0.25,
+            fill: false
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
         plugins: {
           legend: {
             position: 'bottom'
           }
         },
         scales: {
+          x: {
+            ticks: {
+              maxRotation: 45,
+              autoSkip: true,
+              maxTicksLimit: 12
+            }
+          },
           y: {
             beginAtZero: true,
             ticks: {
