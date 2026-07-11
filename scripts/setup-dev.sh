@@ -11,35 +11,15 @@ log() { echo "==> $*"; }
 warn() { echo "WARNING: $*" >&2; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
+# shellcheck source=dev-common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/dev-common.sh"
+
 port_in_use() {
   ss -tln 2>/dev/null | grep -q ":${1} "
 }
 
-db_ready() {
-  PGPASSWORD=sitapp psql -h localhost -U sitapp -d sitapp -c 'SELECT 1' >/dev/null 2>&1
-}
-
 mailhog_ready() {
   port_in_use 1025 && port_in_use 8025
-}
-
-docker_cmd() {
-  if docker info >/dev/null 2>&1; then
-    echo "docker"
-    return 0
-  fi
-  if sudo -n docker info >/dev/null 2>&1; then
-    echo "sudo docker"
-    return 0
-  fi
-  return 1
-}
-
-run_docker_compose() {
-  local cmd
-  cmd="$(docker_cmd)" || return 1
-  # shellcheck disable=SC2086
-  $cmd compose -f "$ROOT/docker-compose.yml" "$@"
 }
 
 ensure_java() {
@@ -79,15 +59,29 @@ ensure_node() {
   sudo apt-get install -y npm
 }
 
-setup_postgres() {
-  if db_ready; then
-    log "PostgreSQL baza 'sitapp' je spremna"
-    return 0
+wait_for_db() {
+  local label="$1"
+  local i
+  for i in $(seq 1 30); do
+    if db_ready; then
+      log "$label"
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+setup_system_postgres() {
+  if ! id -u postgres >/dev/null 2>&1; then
+    return 1
+  fi
+  if ! command -v psql >/dev/null 2>&1 && ! sudo -u postgres command -v psql >/dev/null 2>&1; then
+    return 1
   fi
 
-  if port_in_use 5432; then
-    log "Port 5432 je zauzet (sistemski PostgreSQL). Kreiram sitapp korisnika i bazu..."
-    if ! sudo -u postgres psql -v ON_ERROR_STOP=1 <<'SQL'
+  log "Port 5432 je zauzet (sistemski PostgreSQL). Kreiram sitapp korisnika i bazu..."
+  if ! sudo -u postgres psql -v ON_ERROR_STOP=1 <<'SQL'
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sitapp') THEN
@@ -99,36 +93,39 @@ SELECT 'CREATE DATABASE sitapp OWNER sitapp'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'sitapp')\gexec
 GRANT ALL PRIVILEGES ON DATABASE sitapp TO sitapp;
 SQL
-    then
-      die "Ne mogu da kreiram bazu. Pokreni ručno:
-
-  sudo -u postgres psql -v ON_ERROR_STOP=1 <<'SQL'
-  CREATE ROLE sitapp LOGIN PASSWORD 'sitapp';
-  CREATE DATABASE sitapp OWNER sitapp;
-  SQL"
-    fi
-
-    if db_ready; then
-      log "PostgreSQL baza 'sitapp' je spremna"
-      return 0
-    fi
-    die "Baza je kreirana, ali konekcija i dalje ne radi. Proveri pg_hba.conf."
+  then
+    return 1
   fi
 
+  db_ready
+}
+
+setup_postgres() {
+  if db_ready; then
+    log "PostgreSQL baza 'sitapp' je spremna"
+    return 0
+  fi
+
+  # Prefer Docker — port 5432 is often already our compose postgres.
   if run_docker_compose up -d postgres; then
     log "Čekam PostgreSQL (Docker)..."
-    local i
-    for i in $(seq 1 30); do
-      if db_ready; then
-        log "PostgreSQL (Docker) je spreman"
-        return 0
-      fi
-      sleep 1
-    done
+    if wait_for_db "PostgreSQL (Docker) je spreman"; then
+      return 0
+    fi
     die "PostgreSQL kontejner nije spreman na vreme. Proveri: docker compose logs postgres"
   fi
 
-  die "PostgreSQL nije dostupan. Instaliraj PostgreSQL ili pokreni Docker."
+  if port_in_use 5432; then
+    if setup_system_postgres; then
+      log "PostgreSQL baza 'sitapp' je spremna"
+      return 0
+    fi
+    die "Port 5432 je zauzet, ali baza 'sitapp' nije dostupna.
+Nema Docker-a / sistemskog postgres korisnika za automatsko kreiranje.
+Zaustavi proces na 5432 ili pokreni: docker compose up -d postgres"
+  fi
+
+  die "PostgreSQL nije dostupan. Instaliraj Docker ili PostgreSQL, pa ponovo pokreni setup."
 }
 
 setup_mailhog() {

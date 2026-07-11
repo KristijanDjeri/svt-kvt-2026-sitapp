@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=dev-common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/dev-common.sh"
 
 if [ -z "${JAVA_HOME:-}" ] && ! command -v javac >/dev/null 2>&1; then
   JDK_DIR="$(ls -d "$HOME/.local"/jdk-* 2>/dev/null | head -1 || true)"
@@ -15,7 +17,7 @@ if ! command -v javac >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! PGPASSWORD=sitapp psql -h localhost -U sitapp -d sitapp -c 'SELECT 1' >/dev/null 2>&1; then
+if ! db_ready; then
   echo "ERROR: PostgreSQL baza 'sitapp' nije dostupna. Pokreni: bash scripts/setup-dev.sh" >&2
   exit 1
 fi
