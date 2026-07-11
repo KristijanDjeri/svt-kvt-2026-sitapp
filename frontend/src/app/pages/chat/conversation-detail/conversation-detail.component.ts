@@ -22,17 +22,28 @@ import { StarredMessageService } from '../../../core/services/starred-message.se
 import { Message, DeliveryStatus, MessagePreview } from '../../../core/models/message.model';
 import { RealtimeEvent } from '../../../core/models/realtime.model';
 import { ConversationListItem } from '../../../core/models/conversation.model';
+import { UserPublicProfile } from '../../../core/models/user-public-profile.model';
 import { getConversationTitle } from '../../../core/utils/conversation.utils';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 import { GroupMembersPanelComponent } from '../group-members-panel/group-members-panel.component';
 import { GroupEditPanelComponent } from '../group-edit-panel/group-edit-panel.component';
 import { VoiceMessagePlayerComponent } from '../../../shared/voice-message-player/voice-message-player.component';
+import { ProfilePictureComponent } from '../../../shared/profile-picture/profile-picture.component';
+import { UserService } from '../../../core/services/user.service';
 import { messagePreviewText } from '../../../core/utils/message.utils';
 
 @Component({
   selector: 'app-conversation-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, GroupMembersPanelComponent, GroupEditPanelComponent, VoiceMessagePlayerComponent],
+  imports: [
+    ReactiveFormsModule,
+    FormsModule,
+    DatePipe,
+    GroupMembersPanelComponent,
+    GroupEditPanelComponent,
+    VoiceMessagePlayerComponent,
+    ProfilePictureComponent
+  ],
   templateUrl: './conversation-detail.component.html',
   styleUrl: './conversation-detail.component.css'
 })
@@ -46,6 +57,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private readonly conversationService = inject(ConversationService);
   private readonly groupService = inject(GroupService);
   private readonly realtime = inject(RealtimeService);
+  private readonly userService = inject(UserService);
   private readonly ngZone = inject(NgZone);
 
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLDivElement>;
@@ -89,6 +101,9 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   voiceSending = false;
   recordedBlob: Blob | null = null;
   recordedDurationSeconds = 0;
+  viewedProfile: UserPublicProfile | null = null;
+  profilePreviewLoading = false;
+  profilePreviewError = '';
 
   readonly reactionUpdating = new Set<number>();
   readonly starUpdating = new Set<number>();
@@ -575,6 +590,44 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     this.forwardingMessage = null;
     this.forwardTargets = [];
     this.forwardSending = false;
+  }
+
+  openUserProfilePreview(userId: number, event?: Event): void {
+    event?.stopPropagation();
+    this.viewedProfile = null;
+    this.profilePreviewError = '';
+    this.profilePreviewLoading = true;
+
+    this.userService.getPublicProfile(userId).subscribe({
+      next: (profile) => {
+        this.viewedProfile = profile;
+        this.profilePreviewLoading = false;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.profilePreviewError = getApiErrorMessage(err, 'Učitavanje profila nije uspelo');
+        this.profilePreviewLoading = false;
+      }
+    });
+  }
+
+  closeUserProfilePreview(): void {
+    this.viewedProfile = null;
+    this.profilePreviewLoading = false;
+    this.profilePreviewError = '';
+  }
+
+  profilePreviewInitials(): string {
+    if (!this.viewedProfile) {
+      return '?';
+    }
+
+    const first = this.viewedProfile.firstName.charAt(0) || '';
+    const last = this.viewedProfile.lastName.charAt(0) || '';
+    return (first + last).toUpperCase() || this.viewedProfile.username.charAt(0).toUpperCase();
+  }
+
+  isProfilePreviewOpen(): boolean {
+    return this.profilePreviewLoading || !!this.viewedProfile || !!this.profilePreviewError;
   }
 
   confirmForward(targetConversationId: number): void {

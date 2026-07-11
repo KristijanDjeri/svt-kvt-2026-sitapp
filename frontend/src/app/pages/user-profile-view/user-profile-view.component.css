@@ -30,6 +30,23 @@
   margin: 0 0 1rem;
 }
 
+.profile-details {
+  margin: 0 0 1rem;
+  text-align: left;
+}
+
+.profile-details dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #667;
+  text-transform: uppercase;
+}
+
+.profile-details dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+}
+
 .about-section {
   text-align: left;
   margin-top: 1rem;

@@ -71,7 +71,14 @@
         <div class="bubble-row" [class.mine]="isMine(message)">
           <div class="bubble">
             @if (!isMine(message)) {
-              <p class="sender-name">{{ message.sender.firstName }} {{ message.sender.lastName }}</p>
+              <button
+                type="button"
+                class="sender-name"
+                (click)="openUserProfilePreview(message.sender.id, $event)"
+                title="Pogledaj profil"
+              >
+                {{ message.sender.firstName }} {{ message.sender.lastName }}
+              </button>
             }
             @if (message.forwardedFrom) {
               <p class="forward-label">Prosleđeno · {{ replyAuthorName(message.forwardedFrom) }}</p>
@@ -279,6 +286,46 @@
               </li>
             }
           </ul>
+        }
+      </div>
+    </div>
+  }
+
+  @if (isProfilePreviewOpen()) {
+    <div class="modal-backdrop" (click)="closeUserProfilePreview()">
+      <div class="profile-preview-modal" (click)="$event.stopPropagation()">
+        <header class="forward-modal-header">
+          <h3>Profil korisnika</h3>
+          <button type="button" class="forward-modal-close" (click)="closeUserProfilePreview()">✕</button>
+        </header>
+
+        @if (profilePreviewLoading) {
+          <p class="status">Učitavanje profila...</p>
+        } @else if (profilePreviewError) {
+          <div class="profile-preview-error">{{ profilePreviewError }}</div>
+        } @else if (viewedProfile) {
+          <div class="profile-preview-body">
+            <div class="profile-preview-avatar">
+              <app-profile-picture
+                [filename]="viewedProfile.profilePicture"
+                [initials]="profilePreviewInitials()"
+                [alt]="viewedProfile.firstName + ' ' + viewedProfile.lastName"
+              />
+            </div>
+            <h4>{{ viewedProfile.firstName }} {{ viewedProfile.lastName }}</h4>
+            <p class="profile-preview-username">{{ '@' + viewedProfile.username }}</p>
+
+            <dl class="profile-preview-details">
+              <div>
+                <dt>Telefon</dt>
+                <dd>{{ viewedProfile.phone || '—' }}</dd>
+              </div>
+              <div>
+                <dt>O korisniku</dt>
+                <dd>{{ viewedProfile.about || 'Korisnik nije postavio opis.' }}</dd>
+              </div>
+            </dl>
+          </div>
         }
       </div>
     </div>

@@ -12,6 +12,7 @@ public class UserPublicProfileResponse {
     private String username;
     private String firstName;
     private String lastName;
+    private String phone;
     private String profilePicture;
     private String about;
 
@@ -21,6 +22,7 @@ public class UserPublicProfileResponse {
                 user.getUsername(),
                 user.getFirstName(),
                 user.getLastName(),
+                user.getPhone(),
                 user.getProfilePicture(),
                 user.getAbout());
     }

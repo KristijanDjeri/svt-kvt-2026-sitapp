@@ -5,6 +5,7 @@ export interface UserPublicProfile {
   username: string;
   firstName: string;
   lastName: string;
+  phone: string;
   profilePicture: string | null;
   about: string | null;
 }
