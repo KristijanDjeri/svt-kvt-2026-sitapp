@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=dev-common.sh
-source "$(dirname "${BASH_SOURCE[0]}")/dev-common.sh"
+source "$ROOT/scripts/dev-common.sh"
 
 if [ -z "${JAVA_HOME:-}" ] && ! command -v javac >/dev/null 2>&1; then
   JDK_DIR="$(ls -d "$HOME/.local"/jdk-* 2>/dev/null | head -1 || true)"

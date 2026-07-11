@@ -12,7 +12,7 @@ warn() { echo "WARNING: $*" >&2; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 # shellcheck source=dev-common.sh
-source "$(dirname "${BASH_SOURCE[0]}")/dev-common.sh"
+source "$ROOT/scripts/dev-common.sh"
 
 port_in_use() {
   ss -tln 2>/dev/null | grep -q ":${1} "
