@@ -43,11 +43,6 @@ export class RegisterComponent {
       return;
     }
 
-    if (!this.profilePicture) {
-      this.errorMessage = 'Profilna slika je obavezna';
-      return;
-    }
-
     this.loading = true;
     this.errorMessage = '';
     this.successMessage = '';

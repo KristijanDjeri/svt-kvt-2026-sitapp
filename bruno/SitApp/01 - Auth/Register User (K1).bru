@@ -36,9 +36,9 @@ script:post-response {
 docs {
   ## K1 — Registracija (multipart)
 
-  Polja: username, password, firstName, lastName, email, phone (opciono), profilePicture (fajl).
+  Polja: username, password, firstName, lastName, email, phone, profilePicture (opciono).
 
-  **Napomena:** stavi bilo koju JPG/PNG sliku u `assets/profile.jpg` (pored ovog foldera u kolekciji).
+  **Napomena:** profilna slika nije obavezna. Za test sa slikom stavi JPG/PNG u `assets/profile.jpg`.
 
   Posle uspeha: `pendingUserId` se automatski čuva u environment-u.
   Korisnik je PENDING — mora A1 approve pre logina.

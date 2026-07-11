@@ -59,7 +59,7 @@ public class AuthService {
         String phone = request.getPhone().trim();
         validateUniqueFields(request, phone);
 
-        String storedFilename = fileStorageService.storeProfilePicture(profilePicture);
+        String storedFilename = fileStorageService.storeProfilePictureIfPresent(profilePicture);
 
         User user = User.builder()
                 .username(request.getUsername())

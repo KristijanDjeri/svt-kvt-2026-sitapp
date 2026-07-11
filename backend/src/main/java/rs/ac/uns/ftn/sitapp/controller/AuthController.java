@@ -35,7 +35,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public RegisterResponse register(
             @Valid @ModelAttribute RegisterRequest request,
-            @RequestParam MultipartFile profilePicture) {
+            @RequestParam(required = false) MultipartFile profilePicture) {
         return authService.register(request, profilePicture);
     }
 

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TOKEN_KEY, USER_KEY } from '../constants/storage-keys';
@@ -8,10 +8,12 @@ import { LoginResponse } from '../models/login-response.model';
 import { RegisterRequest } from '../models/register-request.model';
 import { RegisterResponse } from '../models/register-response.model';
 import { User } from '../models/user.model';
+import { RealtimeService } from './realtime.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
 
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http
@@ -24,7 +26,7 @@ export class AuthService {
       );
   }
 
-  register(request: RegisterRequest, profilePicture: File): Observable<RegisterResponse> {
+  register(request: RegisterRequest, profilePicture: File | null = null): Observable<RegisterResponse> {
     const formData = new FormData();
     formData.append('username', request.username);
     formData.append('password', request.password);
@@ -32,7 +34,9 @@ export class AuthService {
     formData.append('lastName', request.lastName);
     formData.append('email', request.email);
     formData.append('phone', request.phone);
-    formData.append('profilePicture', profilePicture);
+    if (profilePicture) {
+      formData.append('profilePicture', profilePicture);
+    }
 
     return this.http.post<RegisterResponse>(
       `${environment.apiUrl}/api/auth/register`,
@@ -66,6 +70,7 @@ export class AuthService {
   }
 
   logout(): void {
+    this.injector.get(RealtimeService).disconnect();
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   }
