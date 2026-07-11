@@ -283,24 +283,29 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       return;
     }
 
+    const wasNew = this.upsertMessage(message);
+
+    if (wasNew && !this.isMine(message)) {
+      this.shouldScroll = true;
+      this.acknowledgeIncomingMessages([this.normalizeMessage(message)]);
+    }
+  }
+
+  /** Insert or merge by id. Returns true when the message was newly added. */
+  private upsertMessage(message: Message): boolean {
     const normalized = this.normalizeMessage(message);
     const existingIndex = this.messages.findIndex((item) => item.id === normalized.id);
 
     if (existingIndex === -1) {
       this.messages = [...this.messages, normalized];
-
-      if (!this.isMine(normalized)) {
-        this.shouldScroll = true;
-        this.acknowledgeIncomingMessages([normalized]);
-      }
-
-      return;
+      return true;
     }
 
     const existing = this.messages[existingIndex];
     this.messages = this.messages.map((item) =>
       item.id === normalized.id ? this.mergeRealtimeMessage(existing, normalized) : item
     );
+    return false;
   }
 
   private mergeRealtimeMessage(existing: Message, incoming: Message): Message {
@@ -340,7 +345,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
     this.messageService.sendMessage(this.conversationId, request).subscribe({
       next: (message) => {
-        this.messages = [...this.messages, this.normalizeMessage(message)];
+        this.upsertMessage(message);
         this.form.reset();
         this.replyingTo = null;
         this.sending = false;
@@ -380,7 +385,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       .sendVoiceMessage(this.conversationId, this.recordedBlob, duration, replyToId)
       .subscribe({
         next: (message) => {
-          this.messages = [...this.messages, this.normalizeMessage(message)];
+          this.upsertMessage(message);
           this.clearRecordedVoice();
           this.replyingTo = null;
           this.voiceSending = false;
