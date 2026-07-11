@@ -445,7 +445,8 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
       recorder.onstop = () => {
         if (this.recordedChunks.length > 0) {
-          this.recordedBlob = new Blob(this.recordedChunks, { type: mimeType });
+          // Use base MIME type — audio service rejects parameters like codecs=opus.
+          this.recordedBlob = new Blob(this.recordedChunks, { type: 'audio/webm' });
           this.recordedDurationSeconds = this.recordingSeconds;
         }
         this.cleanupRecordingStream();

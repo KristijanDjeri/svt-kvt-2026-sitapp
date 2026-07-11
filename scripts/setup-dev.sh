@@ -152,6 +152,35 @@ setup_mailhog() {
   fi
 }
 
+audio_ready() {
+  curl -sf http://localhost:8000/api/health >/dev/null 2>&1
+}
+
+setup_audio_service() {
+  if audio_ready; then
+    log "Audio mikroservis je spreman (port 8000)"
+    return 0
+  fi
+
+  if run_docker_compose up -d audio-service; then
+    log "Čekam audio mikroservis..."
+    local i
+    for i in $(seq 1 30); do
+      if audio_ready; then
+        log "Audio mikroservis je spreman"
+        return 0
+      fi
+      sleep 1
+    done
+    warn "Audio mikroservis nije spreman na vreme. Glasovne poruke neće raditi."
+    warn "Proveri: docker compose logs audio-service"
+    return 0
+  fi
+
+  warn "Audio mikroservis nije pokrenut. Glasovne poruke neće raditi."
+  warn "Pokreni: docker compose up -d audio-service"
+}
+
 log "SitApp dev setup"
 
 ensure_java
@@ -162,6 +191,9 @@ setup_postgres
 
 log "Email (MailHog)"
 setup_mailhog
+
+log "Audio mikroservis"
+setup_audio_service
 
 log "Frontend zavisnosti"
 cd "$ROOT/frontend"
@@ -180,4 +212,5 @@ echo "URL-ovi:"
 echo "  Aplikacija: http://localhost:4200"
 echo "  API:        http://localhost:8080/api/health"
 echo "  MailHog:    http://localhost:8025"
+echo "  Audio:      http://localhost:8000/api/health"
 echo "  Admin:      admin / admin123"

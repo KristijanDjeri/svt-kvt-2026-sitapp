@@ -5,7 +5,10 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -41,6 +44,7 @@ public class AudioServiceClient {
             return uploadVoiceBytes(
                     audio.getBytes(),
                     audio.getOriginalFilename(),
+                    audio.getContentType(),
                     durationSeconds,
                     conversationId,
                     allowedUserIds);
@@ -57,14 +61,33 @@ public class AudioServiceClient {
             int durationSeconds,
             Long conversationId,
             List<Long> allowedUserIds) {
+        return uploadVoiceBytes(
+                audioBytes,
+                originalFilename,
+                "audio/webm",
+                durationSeconds,
+                conversationId,
+                allowedUserIds);
+    }
+
+    public AudioUploadResponse uploadVoiceBytes(
+            byte[] audioBytes,
+            String originalFilename,
+            String contentType,
+            int durationSeconds,
+            Long conversationId,
+            List<Long> allowedUserIds) {
         if (audioBytes == null || audioBytes.length == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio file is required");
         }
 
+        HttpHeaders fileHeaders = new HttpHeaders();
+        fileHeaders.setContentType(resolveAudioContentType(contentType));
+
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("file", toAudioResource(audioBytes, originalFilename));
-        body.add("duration_seconds", durationSeconds);
-        body.add("conversation_id", conversationId);
+        body.add("file", new HttpEntity<>(toAudioResource(audioBytes, originalFilename), fileHeaders));
+        body.add("duration_seconds", String.valueOf(durationSeconds));
+        body.add("conversation_id", String.valueOf(conversationId));
         body.add("allowed_user_ids", allowedUserIds.stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining(",")));
@@ -139,6 +162,15 @@ public class AudioServiceClient {
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Audio upload failed", ex);
         }
+    }
+
+    private MediaType resolveAudioContentType(String contentType) {
+        if (contentType == null || contentType.isBlank() || contentType.equals(MediaType.APPLICATION_OCTET_STREAM_VALUE)) {
+            return MediaType.parseMediaType("audio/webm");
+        }
+        // MediaRecorder often sends "audio/webm;codecs=opus" — strip parameters for the audio service.
+        MediaType mediaType = MediaType.parseMediaType(contentType);
+        return new MediaType(mediaType.getType(), mediaType.getSubtype());
     }
 
     private ByteArrayResource toAudioResource(byte[] audioBytes, String originalFilename) {
