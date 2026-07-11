@@ -190,19 +190,29 @@
     </div>
   }
 
-  @if (isRecording) {
+  @if (isRecording || voiceSending) {
     <div class="voice-recording-bar">
-      <span class="recording-indicator">● Snimanje {{ formatRecordingDuration(recordingSeconds) }}</span>
-      <button type="button" class="voice-action-btn" (click)="cancelVoiceRecording()">Otkaži</button>
-      <button type="button" class="voice-action-btn primary" (click)="stopVoiceRecording()">Zaustavi</button>
-    </div>
-  }
-
-  @if (recordedBlob && !isRecording) {
-    <div class="voice-preview-bar">
-      <span class="voice-preview-label">Glasovna poruka spremna ({{ formatRecordingDuration(recordedDurationSeconds) }})</span>
-      <button type="button" class="voice-action-btn" (click)="cancelVoiceRecording()" [disabled]="voiceSending">Otkaži</button>
-      <button type="button" class="voice-action-btn primary" (click)="sendVoiceMessage()" [disabled]="voiceSending">
+      <span class="recording-indicator">
+        @if (voiceSending) {
+          Šaljem glasovnu poruku...
+        } @else {
+          ● Snimanje {{ formatRecordingDuration(recordingSeconds) }}
+        }
+      </span>
+      <button
+        type="button"
+        class="voice-action-btn"
+        (click)="cancelVoiceRecording()"
+        [disabled]="voiceSending"
+      >
+        Otkaži
+      </button>
+      <button
+        type="button"
+        class="voice-action-btn primary"
+        (click)="sendVoiceMessage()"
+        [disabled]="voiceSending"
+      >
         {{ voiceSending ? 'Šaljem...' : 'Pošalji' }}
       </button>
     </div>
@@ -213,7 +223,7 @@
       type="button"
       class="mic-btn"
       [class.recording]="isRecording"
-      [disabled]="voiceSending || sending || !!recordedBlob"
+      [disabled]="voiceSending || sending || isRecording"
       (click)="toggleVoiceRecording()"
       title="Snimi glasovnu poruku"
     >

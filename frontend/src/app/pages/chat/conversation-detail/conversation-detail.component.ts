@@ -5,6 +5,7 @@ import {
   Component,
   ElementRef,
   inject,
+  NgZone,
   OnDestroy,
   OnInit,
   ViewChild
@@ -45,6 +46,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private readonly conversationService = inject(ConversationService);
   private readonly groupService = inject(GroupService);
   private readonly realtime = inject(RealtimeService);
+  private readonly ngZone = inject(NgZone);
 
   @ViewChild('messagesContainer') messagesContainer?: ElementRef<HTMLDivElement>;
 
@@ -58,6 +60,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   private mediaStream: MediaStream | null = null;
   private recordedChunks: Blob[] = [];
   private recordingTimerId?: ReturnType<typeof setInterval>;
+  private sendAfterStop = false;
 
   readonly quickReactions = ['👍', '❤', '😂'] as const;
 
@@ -359,46 +362,33 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
   }
 
   async toggleVoiceRecording(): Promise<void> {
-    if (this.isRecording) {
-      this.stopVoiceRecording();
-      return;
-    }
-
-    if (this.recordedBlob || this.voiceSending) {
+    if (this.isRecording || this.voiceSending) {
       return;
     }
 
     await this.startVoiceRecording();
   }
 
+  /** Stops recording (if needed) and sends the voice message immediately. */
   sendVoiceMessage(): void {
-    if (!this.recordedBlob || this.voiceSending) {
+    if (this.voiceSending) {
       return;
     }
 
-    const duration = Math.max(1, this.recordedDurationSeconds || this.recordingSeconds);
-    this.voiceSending = true;
-    this.errorMessage = '';
+    if (this.isRecording) {
+      this.sendAfterStop = true;
+      this.voiceSending = true;
+      this.errorMessage = '';
+      this.stopVoiceRecording();
+      return;
+    }
 
-    const replyToId = this.replyingTo?.id;
-    this.messageService
-      .sendVoiceMessage(this.conversationId, this.recordedBlob, duration, replyToId)
-      .subscribe({
-        next: (message) => {
-          this.upsertMessage(message);
-          this.clearRecordedVoice();
-          this.replyingTo = null;
-          this.voiceSending = false;
-          this.shouldScroll = true;
-        },
-        error: (err: HttpErrorResponse) => {
-          this.errorMessage = getApiErrorMessage(err, 'Slanje glasovne poruke nije uspelo');
-          this.voiceSending = false;
-        }
-      });
+    this.uploadRecordedVoice();
   }
 
   cancelVoiceRecording(): void {
+    this.sendAfterStop = false;
+    this.voiceSending = false;
     this.clearRecordingTimer();
     this.isRecording = false;
     this.clearRecordedVoice();
@@ -429,6 +419,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
 
     try {
       this.errorMessage = '';
+      this.sendAfterStop = false;
       this.clearRecordedVoice();
       this.recordedChunks = [];
 
@@ -449,21 +440,31 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
       };
 
       recorder.onstop = () => {
-        if (this.recordedChunks.length > 0) {
-          // Use base MIME type — audio service rejects parameters like codecs=opus.
-          this.recordedBlob = new Blob(this.recordedChunks, { type: 'audio/webm' });
-          this.recordedDurationSeconds = this.recordingSeconds;
-        }
-        this.cleanupRecordingStream();
+        // MediaRecorder events often fire outside Angular's zone.
+        this.ngZone.run(() => {
+          const durationSeconds = this.recordingSeconds;
+          if (this.recordedChunks.length > 0) {
+            // Use base MIME type — audio service rejects parameters like codecs=opus.
+            this.recordedBlob = new Blob(this.recordedChunks, { type: 'audio/webm' });
+            this.recordedDurationSeconds = durationSeconds;
+          }
+          this.cleanupRecordingStream();
+
+          if (this.sendAfterStop) {
+            this.sendAfterStop = false;
+            this.uploadRecordedVoice();
+          }
+        });
       };
 
-      recorder.start();
+      // timeslice keeps chunks flowing so stop produces data promptly
+      recorder.start(250);
       this.isRecording = true;
       this.recordingSeconds = 0;
       this.recordingTimerId = setInterval(() => {
         this.recordingSeconds += 1;
         if (this.recordingSeconds >= 300) {
-          this.stopVoiceRecording();
+          this.sendVoiceMessage();
         }
       }, 1000);
     } catch {
@@ -472,7 +473,7 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     }
   }
 
-  stopVoiceRecording(): void {
+  private stopVoiceRecording(): void {
     if (!this.isRecording || !this.mediaRecorder) {
       return;
     }
@@ -483,6 +484,36 @@ export class ConversationDetailComponent implements OnInit, OnDestroy, AfterView
     if (this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
     }
+  }
+
+  private uploadRecordedVoice(): void {
+    if (!this.recordedBlob) {
+      this.voiceSending = false;
+      this.errorMessage = 'Snimanje glasa nije uspelo';
+      return;
+    }
+
+    const duration = Math.max(1, this.recordedDurationSeconds || this.recordingSeconds);
+    this.voiceSending = true;
+    this.errorMessage = '';
+
+    const replyToId = this.replyingTo?.id;
+    this.messageService
+      .sendVoiceMessage(this.conversationId, this.recordedBlob, duration, replyToId)
+      .subscribe({
+        next: (message) => {
+          this.upsertMessage(message);
+          this.clearRecordedVoice();
+          this.replyingTo = null;
+          this.voiceSending = false;
+          this.shouldScroll = true;
+        },
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage = getApiErrorMessage(err, 'Slanje glasovne poruke nije uspelo');
+          this.voiceSending = false;
+          this.clearRecordedVoice();
+        }
+      });
   }
 
   private clearRecordedVoice(): void {
